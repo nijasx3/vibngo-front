@@ -22,7 +22,7 @@ export interface EventItem {
   date?: string; own?: boolean;
 }
 
-export interface Stop { id: string; time: string; title: string; sub: string; tag?: string }
+export interface Stop { id: string; time: string; title: string; sub: string; tag?: string; /** durée en minutes (sinon déduite de `sub`) */ duration?: number; note?: string }
 export type LegMode = 'walk' | 'bus' | 'taxi';
 export interface Itinerary {
   id: string; title: string; destination: string; startDate: string; endDate: string; travelers: number;
@@ -32,9 +32,14 @@ export interface Itinerary {
   legModes: Record<string, LegMode>;
   interests?: string[];
 }
+export type TransportMode = 'Avion' | 'Bus' | 'Train' | 'Voiture';
 export interface Draft {
   destination: string; startDate: string; endDate: string; budget: string;
   transportOut: string; transportBack: string; lodging: string; days: Stop[][];
+  /** critères du formulaire « Créer un voyage » */
+  departCity: string; returnCity: string; modeOut: TransportMode; modeBack: TransportMode;
+  budgetMode: 'person' | 'group'; budgetMax: number | null; currency: string;
+  stopovers: string[]; adults: number; children: number; childAges: number[];
 }
 
 /** Paramètres : `geo` et `notif` sont ceux du modèle de test ; les autres reprennent les réglages du design. */

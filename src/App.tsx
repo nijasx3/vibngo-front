@@ -1,4 +1,8 @@
-import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { StatusBar } from 'expo-status-bar';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { useFonts, SpaceGrotesk_300Light, SpaceGrotesk_400Regular, SpaceGrotesk_500Medium, SpaceGrotesk_600SemiBold, SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk';
+import { SpaceMono_400Regular, SpaceMono_700Bold } from '@expo-google-fonts/space-mono';
+import { MemoryRouter, Navigate, Route, Routes } from './ui/router';
 import Layout from './components/Layout';
 import Welcome from './pages/Welcome';
 import Signup from './pages/Signup';
@@ -11,7 +15,7 @@ import Home from './pages/Home';
 import Discover from './pages/Discover';
 import Explore from './pages/Explore';
 import Place from './pages/Place';
-import Destination from './pages/Destination';
+import Destination, { DestinationInfo } from './pages/Destination';
 import Event from './pages/Event';
 import Community from './pages/Community';
 import Profile from './pages/Profile';
@@ -22,13 +26,13 @@ import Settings from './pages/Settings';
 import Trips from './pages/Trips';
 import Trip from './pages/Trip';
 import TripSaved from './pages/TripSaved';
-import Create from './pages/Create';
+import { CityPicker, CreateBudget, CreateChoice, CreateCriteria, CreateLodging, CreateStops, CreateTransport, CreateTravelers } from './pages/CreateFlow';
 import { EventFilters, EventNew, EventParticipants } from './pages/Events';
 import Vibi, { VibiFlow } from './pages/Vibi';
 import Proposal from './pages/Proposal';
 import Modify from './pages/Modify';
 import Transport from './pages/Transport';
-import { ManualActivityForm, ManualAdd, ManualForm, ManualFree, ManualProgram } from './pages/Manual';
+import { ManualActivityForm, ManualAdd, ManualFree, ManualProgram } from './pages/Manual';
 import Upcoming from './pages/Upcoming';
 import TripMap from './pages/TripMap';
 import { Bookings, Flight, ReminderDone, ReminderForm } from './pages/Bookings';
@@ -41,10 +45,15 @@ import { FriendRequest, NearbyEvent, NearbyPlace, Notifications, RequestDone } f
 import { AllTrophies, RewardDetail, Rewards, TrophyUnlocked } from './pages/Trophies';
 import { PostDetail, PublishItinerary, Published, VibeCarnet, VibeProfile } from './pages/CommunityExtra';
 import Soon from './pages/Soon';
+import ActivityEdit from './pages/ActivityEdit';
 
 export default function App() {
+  const [fontsLoaded] = useFonts({ SpaceGrotesk_300Light, SpaceGrotesk_400Regular, SpaceGrotesk_500Medium, SpaceGrotesk_600SemiBold, SpaceGrotesk_700Bold, SpaceMono_400Regular, SpaceMono_700Bold });
+  if (!fontsLoaded) return null;
   return (
-    <HashRouter>
+    <SafeAreaProvider>
+      <StatusBar style="dark" />
+      <MemoryRouter>
       <Routes>
         <Route element={<Layout />}>
           <Route path="/" element={<Welcome />} />
@@ -60,6 +69,7 @@ export default function App() {
           <Route path="/explore" element={<Explore />} />
           <Route path="/place/:id" element={<Place />} />
           <Route path="/destination/rome" element={<Destination />} />
+          <Route path="/destination/:id" element={<DestinationInfo />} />
           <Route path="/events/filters" element={<EventFilters />} />
           <Route path="/events/participants" element={<EventParticipants />} />
           <Route path="/events/new" element={<EventNew />} />
@@ -103,25 +113,34 @@ export default function App() {
           <Route path="/community/post" element={<PostDetail />} />
           <Route path="/community/publish" element={<PublishItinerary />} />
           <Route path="/community/published" element={<Published />} />
-          <Route path="/viber/marie" element={<VibeProfile />} />
-          <Route path="/viber/marie/carnet" element={<VibeCarnet />} />
+          <Route path="/viber/:id" element={<VibeProfile />} />
+          <Route path="/viber/:id/carnet" element={<VibeCarnet />} />
           <Route path="/trip-saved" element={<TripSaved />} />
-          <Route path="/create" element={<Create />} />
+          <Route path="/create" element={<CreateCriteria />} />
+          <Route path="/create/city" element={<CityPicker />} />
+          <Route path="/create/transport" element={<CreateTransport />} />
+          <Route path="/create/budget" element={<CreateBudget />} />
+          <Route path="/create/lodging" element={<CreateLodging />} />
+          <Route path="/create/stops" element={<CreateStops />} />
+          <Route path="/create/travelers" element={<CreateTravelers />} />
+          <Route path="/create/choice" element={<CreateChoice />} />
           <Route path="/create/vibi" element={<Vibi mode="create" />} />
           <Route path="/vibi" element={<Vibi mode="chat" />} />
           <Route path="/vibi/ask/:flow" element={<VibiFlow />} />
           <Route path="/proposal" element={<Proposal />} />
           <Route path="/modify" element={<Modify />} />
           <Route path="/transport" element={<Transport />} />
-          <Route path="/manual" element={<ManualForm />} />
+          <Route path="/manual" element={<CreateCriteria />} />
           <Route path="/manual/program" element={<ManualProgram />} />
           <Route path="/manual/add" element={<ManualAdd />} />
           <Route path="/manual/form" element={<ManualActivityForm />} />
           <Route path="/manual/free" element={<ManualFree />} />
+          <Route path="/activity" element={<ActivityEdit />} />
           <Route path="/soon" element={<Soon />} />
           <Route path="*" element={<Navigate to="/home" replace />} />
         </Route>
       </Routes>
-    </HashRouter>
+      </MemoryRouter>
+    </SafeAreaProvider>
   );
 }

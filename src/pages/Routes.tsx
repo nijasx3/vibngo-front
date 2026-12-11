@@ -1,10 +1,11 @@
-import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
-import { Check } from 'lucide-react';
+import { Navigate, useNavigate, useSearchParams } from '../ui/router';
+import { Check } from '../ui/icons';
 import { Button, Field, Footer, Header, cx } from '../components/ui';
 import { useStore } from '../state/store';
 import { LEG_LABEL, LEG_MODES, legOptions, shortName } from '../lib/itinerary';
 import { tripTemplate } from '../api/mockApi';
 import type { Stop } from '../types';
+import { Btn, Div, P, Span } from '../ui/prim';
 
 type CompareRow = [string, string | null, string | null, string];
 const COMPARE = tripTemplate.compare as unknown as CompareRow[];
@@ -32,18 +33,18 @@ export function Leg() {
   return (
     <>
       <Header title="Mode de déplacement" subtitle={`${shortName(a.title)} → ${shortName(b.title)}`} onBack={back} />
-      <div className="flex flex-col gap-2.5 px-5 pb-4">
+      <Div className="flex flex-col gap-2.5 px-5 pb-4">
         {LEG_MODES.map((m) => (
-          <button key={m} data-testid={`mode-${m}`} aria-pressed={m === current}
+          <Btn key={m} data-testid={`mode-${m}`} aria-pressed={m === current}
             onClick={() => { setLegMode(a, b, m); showToast(`Trajet : ${LEG_LABEL[m]}`); back(); }}
             className={cx('relative block w-full rounded-lg bg-sable px-4 py-3 text-left', m === current && 'border-l-[3px] border-orange')}>
-            <span className="t-label block">{LEG_LABEL[m]}</span>
-            <span className="t-body mt-0.5 block">{opts[m][0]} · {opts[m][1]}</span>
+            <Span className="t-label block">{LEG_LABEL[m]}</Span>
+            <Span className="t-body mt-0.5 block">{opts[m][0]} · {opts[m][1]}</Span>
             {m === current && <Check size={16} className="absolute right-3 top-1/2 -translate-y-1/2 text-orange" />}
-          </button>
+          </Btn>
         ))}
-        <p className="t-small mt-3 text-muted">Durées indicatives. Le programme tient compte du temps de trajet.</p>
-      </div>
+        <P className="t-small mt-3 text-muted">Durées indicatives. Le programme tient compte du temps de trajet.</P>
+      </Div>
     </>
   );
 }
@@ -66,12 +67,12 @@ export function RouteDetail() {
   return (
     <>
       <Header title="Détail du trajet" subtitle={`Destination · ${stop.title}`} onBack={() => nav(`/trip/map?day=${day}`)} />
-      <div className="flex flex-col gap-2.5 px-5 pb-4">
+      <Div className="flex flex-col gap-2.5 px-5 pb-4">
         <Field label="Départ" value="Ma position" />
         <Field label="Arrivée" value={stop.title} />
         <Field label="Mode · Distance · Durée" value={`${row[0]} · ${row[1]} · ${row[2]}`} />
-      </div>
-      <div className="flex-1" />
+      </Div>
+      <Div className="flex-1" />
       <Footer><Button data-testid="compare-modes" onClick={() => nav(`/trip/compare?day=${day}&stop=${id}&mode=${encodeURIComponent(mode)}`)}>Comparer les modes</Button></Footer>
     </>
   );
@@ -85,19 +86,19 @@ export function RouteCompare() {
   return (
     <>
       <Header title="Comparer les trajets" subtitle={`Destination · ${stop.title}`} onBack={() => nav(-1)} />
-      <div className="flex flex-col gap-2.5 px-5 pb-6">
+      <Div className="flex flex-col gap-2.5 px-5 pb-6">
         <Field label="Départ" value="Ma position · Exemple à Rome" />
         {COMPARE.map(([label, dist, dur, note]) => {
           const off = !dist;
           const selected = label === mode;
           const cls = cx('block w-full rounded-lg bg-sable px-4 py-3 text-left', selected && 'border-l-[3px] border-orange', off && 'opacity-70');
-          const inner = <><span className="t-label block">{label}</span><span className="t-body mt-0.5 block">{off ? note : `${dist} · ${dur}${note ? ` · ${note}` : ''}`}</span></>;
+          const inner = <><Span className="t-label block">{label}</Span><Span className="t-body mt-0.5 block">{off ? note : `${dist} · ${dur}${note ? ` · ${note}` : ''}`}</Span></>;
           return off
-            ? <div key={label} className={cls}>{inner}</div>
-            : <button key={label} data-testid={`route-${label}`} aria-pressed={selected} className={cls}
-                onClick={() => nav(`/trip/route?day=${day}&stop=${id}&mode=${encodeURIComponent(label)}`, { replace: true })}>{inner}</button>;
+            ? <Div key={label} className={cls}>{inner}</Div>
+            : <Btn key={label} data-testid={`route-${label}`} aria-pressed={selected} className={cls}
+                onClick={() => nav(`/trip/route?day=${day}&stop=${id}&mode=${encodeURIComponent(label)}`, { replace: true })}>{inner}</Btn>;
         })}
-      </div>
+      </Div>
     </>
   );
 }

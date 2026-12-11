@@ -179,5 +179,53 @@
       }
     ]
   },
-  "publishCaption": "Une semaine à Rome entre patrimoine et pauses gourmandes."
+  "publishCaption": "Une semaine à Rome entre patrimoine et pauses gourmandes.",
+  "viberProfiles": {
+    "marie": {
+      "name": "Marie Leclerc",
+      "type": "Explorateur Aventurier",
+      "place": "Nantes, France",
+      "level": 7,
+      "xp": 1240,
+      "friends": 28,
+      "about": "J’aime les longues randonnées, les cafés de quartier et les voyages où on prend le temps de s’arrêter.",
+      "publications": [
+        "post"
+      ],
+      "carnet": "Rome · Souvenirs de Marie"
+    },
+    "tom": {
+      "name": "Tom Bernard",
+      "type": "Explorateur Urbain",
+      "place": "Rome, Italie",
+      "level": 4,
+      "xp": 620,
+      "friends": 16,
+      "about": "J’aime découvrir une ville à pied et partager des visites avec d’autres vibers.",
+      "publications": [],
+      "carnet": null
+    },
+    "sarah": {
+      "name": "Sarah D.",
+      "type": "Voyageur Authentique",
+      "place": "Paris, France",
+      "level": 5,
+      "xp": 860,
+      "friends": 21,
+      "about": "J’aime les découvertes culturelles et les rencontres qui donnent une autre perspective au voyage.",
+      "publications": [],
+      "carnet": null
+    },
+    "lucas": {
+      "name": "Lucas M.",
+      "type": "Voyageur VibnGo",
+      "place": "France",
+      "level": 2,
+      "xp": 280,
+      "friends": 9,
+      "about": "Profil d’exemple : les informations de Lucas ne sont pas encore renseignées dans le prototype.",
+      "publications": [],
+      "carnet": null
+    }
+  }
 }

@@ -1,8 +1,9 @@
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from '../ui/router';
 import { Avatar, Button, Empty, Field, Footer, Header, Photo, cx } from '../components/ui';
 import { EVENTS, messagesData, personById, placeById } from '../api/mockApi';
 import { useStore } from '../state/store';
 import { buildNotifications } from '../lib/notifications';
+import { Btn, Div, H2, Li, P, Section, Span, Ul } from '../ui/prim';
 
 /** Hook partagé avec la barre du haut : liste dérivée de l'état. */
 export function useNotifications() {
@@ -15,23 +16,23 @@ export function Notifications() {
   const readNotif = useStore((s) => s.readNotif);
   const list = useNotifications();
   const group = (title: string, items: typeof list) => items.length > 0 && (
-    <section><h2 className="t-section mb-3 mt-2">{title}</h2>
-      <ul className="flex flex-col gap-2.5">{items.map((n) => (
-        <li key={n.id}>
-          <button data-testid={`notif-${n.id}`} onClick={() => { readNotif(n.id); nav(n.to); }} className="relative block w-full rounded-lg bg-sable px-4 py-3 pr-8 text-left">
-            <span className="t-label block">{n.title}</span>
-            <span className="t-body mt-0.5 block">{n.text}</span>
-            {n.time && <span className="t-small mt-0.5 block text-[11px] font-bold text-muted">{n.time}</span>}
-            {n.unread && <span data-testid="notif-dot" aria-label="Non lue" className="absolute right-3 top-3 h-2 w-2 rounded-full bg-orange" />}
-          </button>
-        </li>))}</ul></section>
+    <Section><H2 className="t-section mb-3 mt-2">{title}</H2>
+      <Ul className="flex flex-col gap-2.5">{items.map((n) => (
+        <Li key={n.id}>
+          <Btn data-testid={`notif-${n.id}`} onClick={() => { readNotif(n.id); nav(n.to); }} className="relative block w-full rounded-lg bg-sable px-4 py-3 pr-8 text-left">
+            <Span className="t-label block">{n.title}</Span>
+            <Span className="t-body mt-0.5 block">{n.text}</Span>
+            {n.time && <Span className="t-small mt-0.5 block text-[11px] font-bold text-muted">{n.time}</Span>}
+            {n.unread && <Span data-testid="notif-dot" aria-label="Non lue" className="absolute right-3 top-3 h-2 w-2 rounded-full bg-orange" />}
+          </Btn>
+        </Li>))}</Ul></Section>
   );
   return (
     <>
       <Header title="Notifications" />
       {list.length === 0
         ? <Empty title="Aucune notification" text="Les nouveautés de tes voyages et de ton réseau s’afficheront ici." />
-        : <div className="flex flex-col gap-4 px-5 pb-6">{group('Aujourd’hui', list.filter((n) => n.section === 'today'))}{group('Plus tôt', list.filter((n) => n.section === 'earlier'))}</div>}
+        : <Div className="flex flex-col gap-4 px-5 pb-6">{group('Aujourd’hui', list.filter((n) => n.section === 'today'))}{group('Plus tôt', list.filter((n) => n.section === 'earlier'))}</Div>}
     </>
   );
 }
@@ -46,9 +47,9 @@ export function FriendRequest() {
   return (
     <>
       <Header title="Demande d’ami" subtitle={`${p.name} souhaite t’ajouter.`} onBack={() => nav('/notifications')} />
-      <div className="px-5 pb-4"><div className="flex items-center gap-3 rounded-lg bg-white p-3">
-        <Avatar initials={p.initials} size={44} tone="sable" /><div><div className="t-h3 text-[15px]">{p.name}</div><div className="t-small text-muted">{messagesData.request.text}</div></div></div></div>
-      <div className="flex-1" />
+      <Div className="px-5 pb-4"><Div className="flex items-center gap-3 rounded-lg bg-white p-3">
+        <Avatar initials={p.initials} size={44} tone="sable" /><Div><Div className="t-h3 text-[15px]">{p.name}</Div><Div className="t-small text-muted">{messagesData.request.text}</Div></Div></Div></Div>
+      <Div className="flex-1" />
       <Footer>
         <Button data-testid="decline" variant="secondary" onClick={() => { answer(false); nav('/request/done', { replace: true }); }}>Refuser</Button>
         <Button data-testid="accept" onClick={() => { answer(true); nav('/request/done', { replace: true }); }}>Accepter</Button>
@@ -66,7 +67,7 @@ export function RequestDone() {
   return (
     <>
       <Header title={ok ? 'Demande acceptée' : 'Demande refusée'} subtitle={ok ? `${p.name} fait partie de ton réseau.` : `La demande de ${p.name} a été retirée.`} back={false} />
-      <div className="flex-1" />
+      <Div className="flex-1" />
       <Footer>{ok
         ? <Button data-testid="see-network" onClick={() => nav('/network')}>Voir mon réseau</Button>
         : <Button data-testid="back-notifs" onClick={() => nav('/notifications')}>Retour aux notifications</Button>}</Footer>
@@ -82,13 +83,13 @@ export function NearbyEvent() {
   return (
     <>
       <Header title="À proximité" onBack={() => nav('/notifications')} />
-      <div className="px-5 pb-4">
+      <Div className="px-5 pb-4">
         <Photo src={ev.image} className="h-[170px] w-full rounded-xl" />
-        <h2 className="t-section mt-4 text-[20px]">{ev.title}</h2>
-        <p className="t-body mt-2 text-muted">Tu es près du point de rendez-vous d’une sortie organisée par {ev.organizer}.</p>
-        <div className="mt-4"><Field label="Point de rendez-vous" value={ev.meetingAddress?.split(' · ')[0] + ' · Rome'} /></div>
-      </div>
-      <div className="flex-1" />
+        <H2 className="t-section mt-4 text-[20px]">{ev.title}</H2>
+        <P className="t-body mt-2 text-muted">Tu es près du point de rendez-vous d’une sortie organisée par {ev.organizer}.</P>
+        <Div className="mt-4"><Field label="Point de rendez-vous" value={ev.meetingAddress?.split(' · ')[0] + ' · Rome'} /></Div>
+      </Div>
+      <Div className="flex-1" />
       <Footer><Button data-testid="see-event" onClick={() => nav(`/event/${ev.id}`)}>Voir l’événement</Button></Footer>
     </>
   );
@@ -103,12 +104,12 @@ export function NearbyPlace() {
   return (
     <>
       <Header title="Près de toi" onBack={() => nav('/notifications')} />
-      <div className="px-5 pb-4">
+      <Div className="px-5 pb-4">
         <Photo src={place.hero ?? place.image ?? info.image} className={cx('h-[170px] w-full rounded-xl')} />
-        <h2 className="t-section mt-4 text-[20px]">{info.title}</h2>
-        <p className="t-body mt-2 text-muted">Claire a aimé ce lieu. {info.text}</p>
-      </div>
-      <div className="flex-1" />
+        <H2 className="t-section mt-4 text-[20px]">{info.title}</H2>
+        <P className="t-body mt-2 text-muted">Claire a aimé ce lieu. {info.text}</P>
+      </Div>
+      <Div className="flex-1" />
       <Footer><Button data-testid="see-place" onClick={() => nav(`/place/${place.id}`)}>Voir le lieu</Button></Footer>
     </>
   );

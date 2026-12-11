@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import type { ChatMsg, Collab, Draft, EventItem, Finish, RequestState, Itinerary, LegMode, Parameters, Reminder, Review, Souvenir, Stop, UserActivity } from '../types';
 import { addDays, iso, today } from '../lib/dates';
-import { buildManualItinerary, buildVibiItinerary, emptyDays, setLegMode as setLeg, uid } from '../lib/itinerary';
+import { buildManualItinerary, buildVibiFromDraft, buildVibiItinerary, emptyDays, setLegMode as setLeg, uid } from '../lib/itinerary';
 import { ACTIVITIES, communityData, messagesData, trophiesData, userSeed } from '../api/mockApi';
 
 /** Délai (ms) avant que l’ami invité « accepte » : simulation, il n’y a pas de back. */
@@ -23,7 +23,11 @@ export interface User {
 export const makeDraft = (): Draft => {
   const start = iso(today());
   const end = iso(addDays(today(), 7));
-  return { destination: 'Rome, Italie', startDate: start, endDate: end, budget: 'Entre 1 000 € et 2 000 €', transportOut: 'Avion · Depuis Paris CDG', transportBack: 'Rome · Ville d’arrivée', lodging: 'Hôtel · Centre-ville', days: emptyDays(start, end) };
+  return {
+    destination: 'Rome, Italie', startDate: start, endDate: end, budget: 'Entre 1 000 € et 2 000 €', transportOut: 'Avion · Paris, France → Rome, Italie', transportBack: 'Avion · Rome, Italie → Paris, France', lodging: 'Hôtel', days: emptyDays(start, end),
+    departCity: 'Paris, France', returnCity: 'Rome, Italie', modeOut: 'Avion', modeBack: 'Avion',
+    budgetMode: 'person', budgetMax: null, currency: 'EUR', stopovers: [], adults: 2, children: 0, childAges: [],
+  };
 };
 
 interface State {
@@ -38,6 +42,9 @@ interface State {
   requested: string[];
   maybe: boolean;
   proposal: Itinerary | null;
+  /** programmes des voyages à venir d'exemple, modifiables pendant la session (clé = id du voyage) */
+  upcoming: Record<string, Stop[][]>;
+  setUpcoming: (id: string, days: Stop[][]) => void;
   /** Modification demandée à Vibi, en attente d'enregistrement (bandeau + jour à afficher sur « Ton itinéraire »). */
   proposalEdit: { note: string; day: number } | null;
   draft: Draft;
@@ -77,6 +84,11 @@ interface State {
   startVibiEdit: (it: Itinerary, note: string, day: number) => void;
   clearVibiEdit: () => void;
   newProposal: () => Itinerary;
+  newProposalFromDraft: () => Itinerary;
+  /** destination d'une navigation interrompue par la confirmation « Quitter la création ? » */
+  leaveTo: string | null;
+  askLeave: (to: string) => void;
+  cancelLeave: () => void;
   setDraft: (d: Partial<Draft>) => void;
   resetDraft: () => void;
   addDraftStop: (day: number, s: Stop) => void;
@@ -116,6 +128,7 @@ const initial = {
   requested: [] as string[],
   maybe: false,
   proposal: null as Itinerary | null,
+  upcoming: {} as Record<string, Stop[][]>,
   proposalEdit: null as { note: string; day: number } | null,
   draft: makeDraft(),
   reviews: {} as Record<string, Review[]>,
@@ -175,9 +188,14 @@ export const useStore = create<State>()((set, get) => ({
   requestViber: (id) => set((s) => (s.requested.includes(id) ? s : { requested: [...s.requested, id] })),
   addReview: (placeId, r) => set((s) => ({ reviews: { ...s.reviews, [placeId]: [r, ...(s.reviews[placeId] ?? [])] } })),
   setProposal: (proposal) => set({ proposal }),
+  setUpcoming: (id, days) => set((s) => ({ upcoming: { ...s.upcoming, [id]: days } })),
   startVibiEdit: (it, note, day) => set({ proposal: it, proposalEdit: { note, day } }),
   clearVibiEdit: () => set({ proposalEdit: null }),
   newProposal: () => { const it = buildVibiItinerary(); set({ proposal: it, proposalEdit: null }); return it; },
+  newProposalFromDraft: () => { const it = buildVibiFromDraft(get().draft); set({ proposal: it, proposalEdit: null }); return it; },
+  leaveTo: null,
+  askLeave: (to) => set({ leaveTo: to }),
+  cancelLeave: () => set({ leaveTo: null }),
   setDraft: (d) => set((s) => ({ draft: { ...s.draft, ...d } })),
   resetDraft: () => set({ draft: makeDraft() }),
   addDraftStop: (day, stop) => set((s) => ({ draft: { ...s.draft, days: s.draft.days.map((d, i) => (i === day ? [...d, stop].sort((a, b) => a.time.localeCompare(b.time)) : d)) } })),
@@ -225,7 +243,7 @@ export const useStore = create<State>()((set, get) => ({
     set((s) => ({ postComments: [...s.postComments, { text: text.trim(), time: `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` }] }));
   },
   publishItinerary: (caption) => set({ published: { caption: caption.trim() } }),
-  saveItinerary: (it) => set((s) => (s.user ? { user: { ...s.user, current_itinerary: { ...it, saved: true } } } : s)),
+  saveItinerary: (it) => set((s) => (s.user ? { user: { ...s.user, current_itinerary: { ...it, saved: true } }, draft: makeDraft() } : s)),
   updateItinerary: (fn, errorMsg) => {
     const it = get().user?.current_itinerary;
     if (!it) return;
