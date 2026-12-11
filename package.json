@@ -1,33 +1,41 @@
 {
   "name": "vibngo-front",
-  "private": true,
-  "version": "0.1.0",
-  "description": "VibnGO — POC front React (données mockées) pour les tests UX",
-  "type": "module",
-  "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
-    "preview": "vite preview",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run"
-  },
+  "version": "0.2.0",
+  "main": "index.ts",
   "dependencies": {
-    "@fontsource-variable/space-grotesk": "^5.3.0",
-    "@fontsource/space-mono": "^5.3.0",
-    "lucide-react": "^1.70.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "react-router-dom": "^7.18.5",
-    "zustand": "^5.0.16"
+    "@expo-google-fonts/space-grotesk": "^0.4.1",
+    "@expo-google-fonts/space-mono": "^0.4.2",
+    "@expo/metro-runtime": "~58.0.19",
+    "expo": "~58.1.2",
+    "expo-font": "~58.0.12",
+    "expo-image-picker": "~58.0.10",
+    "expo-status-bar": "~58.0.6",
+    "lucide-react-native": "^1.90.0",
+    "react": "19.3.0",
+    "react-dom": "^19.3.0",
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-svg": "^15.16.0",
+    "react-native-web": "^0.21.4",
+    "twrnc": "^4.16.0",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "^4.3.4",
-    "@types/react": "^18.3.31",
-    "@types/react-dom": "^18.3.7",
-    "@vitejs/plugin-react": "^4.7.0",
-    "tailwindcss": "^4.3.4",
-    "typescript": "^5.9.3",
-    "vite": "^6.4.5",
+    "@types/react": "~19.3",
+    "typescript": "~6.0.3",
     "vitest": "^3.2.7"
-  }
+  },
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "export:web": "expo export -p web",
+    "images": "node scripts/gen-images.mjs",
+    "e2e": "node e2e/flows.cjs"
+  },
+  "private": true,
+  "description": "VibnGO — prototype de test React Native (Expo), données mockées"
 }

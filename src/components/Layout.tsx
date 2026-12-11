@@ -1,11 +1,20 @@
-import { useEffect } from 'react';
-import { Navigate, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { House, Plus, Search, User, Users } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { Platform, ScrollView, View, useWindowDimensions, KeyboardAvoidingView } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Navigate, Outlet, useLocation, useNavigate, useHardwareBack } from '../ui/router';
+import { House, Plus, Search, User, Users } from '../ui/icons';
+import { Btn, Div, Span } from '../ui/prim';
+import { FooterHost, SheetHost } from '../ui/overlay';
+import { COLORS } from '../ui/tw';
 import { cx } from './ui';
+import { LeaveDialog } from './Leave';
+import { useGoto } from './goto';
 import { useStore } from '../state/store';
 
 const PUBLIC = ['/', '/signup'];
 const HIDE_NAV = ['/', '/signup', '/intro', '/quiz', '/countries', '/result', '/destinations'];
+/** Écrans qui gèrent eux-mêmes leur défilement (conversations) : pas de ScrollView englobant. */
+const NO_SCROLL = (p: string) => p === '/vibi' || p.startsWith('/vibi/') || p === '/create/vibi' || p.startsWith('/messages/');
 const SECTIONS: { to: string; label: string; match: string[] }[] = [
   { to: '/home', label: 'Accueil', match: ['/home', '/discover', '/vibi'] },
   { to: '/explore', label: 'Explorer', match: ['/explore', '/place', '/destination', '/event', '/events'] },
@@ -16,25 +25,28 @@ const SECTIONS: { to: string; label: string; match: string[] }[] = [
 const ICONS = [House, Search, Plus, Users, User];
 
 function NavBar({ pathname }: { pathname: string }) {
+  const goto = useGoto();
+  const insets = useSafeAreaInsets();
   const current = pathname.startsWith('/vibi/') ? 2 : SECTIONS.findIndex((s) => s.match.some((m) => pathname === m || pathname.startsWith(m + '/')));
   return (
-    <nav aria-label="Navigation principale" className="relative z-30 grid shrink-0 grid-cols-5 border-t border-trait bg-fond pb-[max(env(safe-area-inset-bottom),10px)]">
+    <Nav aria-label="Navigation principale" style={{ paddingBottom: Math.max(insets.bottom, 10) }} className="relative z-30 flex shrink-0 border-t border-trait bg-fond">
       {SECTIONS.map((s, i) => {
         const Icon = ICONS[i];
         const active = i === current;
         return (
-          <NavLink key={s.to} to={s.to} aria-current={active ? 'page' : undefined} className="relative flex min-w-0 flex-col items-center gap-0.5 pb-1 pt-2.5">
-            {active && <span className="absolute inset-x-3 top-0 h-0.5 bg-orange" />}
+          <Btn key={s.to} role="link" aria-label={s.label} aria-current={active ? 'page' : undefined} onClick={() => goto(s.to)} className="relative min-w-0 flex-1 items-center gap-0.5 pb-1 pt-2.5">
+            {active && <Div className="absolute inset-x-3 top-0 h-0.5 bg-orange" />}
             {i === 2
-              ? <span className="flex h-6 w-6 items-center justify-center rounded-md bg-orange text-white"><Icon size={16} strokeWidth={2.6} /></span>
+              ? <Div className="h-6 w-6 items-center justify-center rounded-md bg-orange"><Icon size={16} strokeWidth={2.6} color="#fff" /></Div>
               : <Icon size={22} strokeWidth={1.7} />}
-            <span className={cx('max-w-full truncate text-[10.5px]', active ? 'font-bold' : 'font-normal')}>{s.label}</span>
-          </NavLink>
+            <Span className={cx('max-w-full text-[10.5px]', active ? 'font-bold' : 'font-normal')}>{s.label}</Span>
+          </Btn>
         );
       })}
-    </nav>
+    </Nav>
   );
 }
+import { Nav } from '../ui/prim';
 
 function Toast() {
   const { toast, hideToast } = useStore();
@@ -44,28 +56,44 @@ function Toast() {
     return () => clearTimeout(t);
   }, [toast, hideToast]);
   if (!toast) return null;
-  return <div role="status" className="fade-up pointer-events-none absolute inset-x-4 top-4 z-50 rounded-lg bg-brun px-4 py-3 text-center text-[13px] font-medium text-white shadow-xl">{toast}</div>;
+  return <Div role="status" pointerEvents="none" className="absolute inset-x-4 top-4 z-50 rounded-lg bg-brun px-4 py-3 shadow-xl"><Span className="text-center text-[13px] font-medium text-white">{toast}</Span></Div>;
 }
 
-/** Cadre mobile : plein écran sur téléphone, « device » 393×852 centré sur ordinateur. */
+/** Cadre mobile : plein écran sur téléphone, « device » 393×852 centré quand l'app tourne dans un navigateur de bureau. */
 export default function Layout() {
+  useHardwareBack();
+  const nav = useNavigate();
+  // Point d'entrée de test (Playwright) : permet d'ouvrir directement un écran. Sans effet pour l'utilisateur.
+  if (Platform.OS === 'web' && typeof window !== 'undefined') (window as any).__go = (to: string) => nav(to);
   const { pathname } = useLocation();
   const user = useStore((s) => s.user);
+  const scroller = useRef<any>(null);
+  const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const framed = Platform.OS === 'web' && width > 520;
   const showNav = !HIDE_NAV.includes(pathname);
 
-  // Gardes d'accès : sans utilisateur (ex. après un rafraîchissement), retour à l'accueil du parcours,
-  // sans jamais afficher la page demandée.
+  useEffect(() => { scroller.current?.scrollTo({ y: 0, animated: false }); }, [pathname]);
+
+  // Gardes d'accès : sans utilisateur (ex. après un rafraîchissement), retour à l'accueil du parcours.
   if (!user && !PUBLIC.includes(pathname)) return <Navigate to="/" replace />;
 
+  const frame = framed
+    ? { width: 393, height: Math.min(852, height - 48), borderRadius: 44, borderWidth: 6, borderColor: COLORS.encre, overflow: 'hidden' as const }
+    : { flex: 1, width: '100%' as const, paddingTop: Platform.OS === 'web' ? 0 : insets.top };
+
   return (
-    <div className="flex min-h-full items-center justify-center bg-sable sm:p-6">
-      <div id="phone-frame" className="relative flex h-[100dvh] w-full max-w-[430px] flex-col overflow-hidden bg-fond sm:h-[min(852px,calc(100dvh-48px))] sm:w-[393px] sm:rounded-[44px] sm:border-[6px] sm:border-encre sm:shadow-2xl">
+    <View style={{ flex: 1, backgroundColor: framed ? COLORS.sable : COLORS.fond, alignItems: 'center', justifyContent: 'center' }}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[{ backgroundColor: COLORS.fond }, frame]} testID="phone-frame">
         <Toast />
-        <main className="scroll-area relative flex flex-1 flex-col overflow-y-auto overflow-x-hidden" id="scroll-root">
-          <Outlet />
-        </main>
+        {NO_SCROLL(pathname)
+          ? <View style={{ flex: 1 }}><Outlet /></View>
+          : <ScrollView ref={scroller} style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}><Outlet /></ScrollView>}
+        <FooterHost />
         {showNav && <NavBar pathname={pathname} />}
-      </div>
-    </div>
+        <LeaveDialog />
+        <SheetHost />
+      </KeyboardAvoidingView>
+    </View>
   );
 }

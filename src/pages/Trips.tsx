@@ -1,18 +1,13 @@
-import { useNavigate } from 'react-router-dom';
-import { Button, Empty, Header, PhotoCard, SectionTitle } from '../components/ui';
+import { useState } from 'react';
+import { useNavigate } from '../ui/router';
+import { Button, Empty, Header, PhotoCard } from '../components/ui';
 import { useStore } from '../state/store';
-import { dayIndex, tripSub } from '../lib/itinerary';
-import { addDays, fmtRange, iso, parseISO } from '../lib/dates';
-import { tripTemplate } from '../api/mockApi';
+import { dayIndex } from '../lib/itinerary';
+import { fmtRange, parseISO } from '../lib/dates';
+import { Btn, Div, Span } from '../ui/prim';
 
-export interface UpcomingTrip { id: string; title: string; image: string; start: string; end: string; detail: boolean }
-/** Voyages « À venir » du design (Tokyo, Kyoto, Bali) : données d’exemple, affichées une fois un premier voyage enregistré. */
-export function upcomingTrips(startDate: string): UpcomingTrip[] {
-  return tripTemplate.upcoming.map((u) => {
-    const s = addDays(parseISO(startDate), u.offset);
-    return { id: u.id, title: u.title, image: u.image, start: iso(s), end: iso(addDays(s, u.nights)), detail: u.detail };
-  });
-}
+export { upcomingTrips, type UpcomingTrip } from '../lib/upcoming';
+import { upcomingTrips } from '../lib/upcoming';
 
 export default function Trips() {
   const nav = useNavigate();
@@ -26,25 +21,35 @@ export default function Trips() {
     );
   }
   const ongoing = dayIndex(it) >= 0;
-  const main = <div data-testid="trip-card"><PhotoCard src="rome.jpg" title={it.destination} sub={tripSub(it)} height="h-[130px]" onClick={() => nav('/trip')} /></div>;
   const upcoming = upcomingTrips(it.startDate);
+  const items = [
+    { id: 'current', title: it.destination, image: 'rome.jpg', status: ongoing ? 'En cours' : 'À venir', start: it.startDate, end: it.endDate, to: '/trip', testId: 'trip-card' },
+    ...upcoming.map((u) => ({ id: u.id, title: u.title, image: u.image, status: 'À venir', start: u.start, end: u.end, to: u.detail ? `/upcoming/${u.id}` : '/soon?page=trip', testId: 'upcoming-card' })),
+  ];
+  return <TripList items={items} />;
+}
+
+interface TripItem { id: string; title: string; image: string; status: string; start: string; end: string; to: string; testId: string }
+
+/** Liste des voyages : la carte sélectionnée s'ouvre (photo + « Ouvrir le voyage »), les autres restent compactes. */
+function TripList({ items }: { items: TripItem[] }) {
+  const nav = useNavigate();
+  const [sel, setSel] = useState('current');
   return (
     <>
       <Header title="Mes voyages" back={false} />
-      <div className="flex flex-col gap-6 px-5 pb-6">
-        {ongoing && <section><SectionTitle>En cours</SectionTitle>{main}</section>}
-        <section data-testid="upcoming">
-          <SectionTitle>À venir</SectionTitle>
-          <div className="flex flex-col gap-3">
-            {!ongoing && main}
-            {upcoming.map((u) => (
-              <div key={u.id} data-testid="upcoming-card">
-                <PhotoCard src={u.image} title={u.title} sub={fmtRange(parseISO(u.start), parseISO(u.end))} height="h-[84px]" onClick={() => nav(u.detail ? `/upcoming/${u.id}` : `/soon?page=trip`)} />
-              </div>
-            ))}
-          </div>
-        </section>
-      </div>
+      <Div data-testid="upcoming" className="flex flex-col gap-3 px-5 pb-6">
+        {items.map((t) => {
+          const on = sel === t.id;
+          const sub = `${t.status} · ${fmtRange(parseISO(t.start), parseISO(t.end))}`;
+          return (
+            <Div key={t.id} data-testid={t.testId}>
+              <PhotoCard src={t.image} title={t.title} sub={sub} height={on ? 'h-[130px]' : 'h-[64px]'} onClick={() => setSel(t.id)} />
+              {on && <Btn data-testid="open-trip" onClick={() => nav(t.to)} className="mt-2 min-h-12 w-full items-center justify-center rounded-lg border-2 border-brun"><Span className="text-[15px] font-bold">Ouvrir le voyage</Span></Btn>}
+            </Div>
+          );
+        })}
+      </Div>
     </>
   );
 }

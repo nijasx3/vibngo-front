@@ -1,7 +1,8 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '../ui/router';
 import { Button, Empty, Header, ListRow, SectionTitle } from '../components/ui';
 import { placeById, rome } from '../api/mockApi';
 import { useStore } from '../state/store';
+import { Div, Section } from '../ui/prim';
 
 export default function Saved() {
   const nav = useNavigate();
@@ -14,14 +15,14 @@ export default function Saved() {
     <>
       <Header title="Mes sauvegardes" />
       {none && <Empty title="Aucune sauvegarde" text="Enregistre un lieu, une activité ou une publication pour la retrouver ici."><Button onClick={() => nav('/explore')}>Explorer</Button></Empty>}
-      {!none && <div className="flex flex-col gap-5 px-5 pb-6">
-        <section><SectionTitle>Lieux et destinations</SectionTitle>
-          <div className="flex flex-col gap-2">
+      {!none && <Div className="flex flex-col gap-5 px-5 pb-6">
+        <Section><SectionTitle>Lieux et destinations</SectionTitle>
+          <Div className="flex flex-col gap-2">
             {places.map((p) => <ListRow key={p.id} testId={`saved-${p.id}`} src={p.image} title={p.name} sub={`${p.typeLabel} · Rome`} onClick={() => nav(`/place/${p.id}`)} />)}
             {dest && <ListRow testId="saved-dest-rome" src={rome.image} title="Rome, Italie" sub="Destination · Italie" onClick={() => nav('/destination/rome')} />}
-          </div></section>
-        {posts && <section><SectionTitle>Publications</SectionTitle><div className="rounded-lg bg-white p-3"><div className="t-h3 text-[14px]">Patagonie · J−4 · Trekking W</div><div className="t-small text-muted">Vue incroyable depuis le mirador</div></div></section>}
-      </div>}
+          </Div></Section>
+        {posts && <Section><SectionTitle>Publications</SectionTitle><Div className="rounded-lg bg-white p-3"><Div className="t-h3 text-[14px]">Patagonie · J−4 · Trekking W</Div><Div className="t-small text-muted">Vue incroyable depuis le mirador</Div></Div></Section>}
+      </Div>}
     </>
   );
 }

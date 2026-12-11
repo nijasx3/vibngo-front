@@ -1,4 +1,4 @@
-name: Déployer le prototype (GitHub Pages)
+name: Déployer le prototype web (GitHub Pages)
 
 on:
   push:
@@ -24,8 +24,14 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      - run: npm run typecheck
       - run: npm test
-      - run: npm run build
+      # Export web de l'app React Native (react-native-web) ; sous-chemin du dépôt GitHub Pages
+      - run: npx expo export -p web
+        env:
+          EXPO_BASE_URL: /vibngo-front
+      # Garde-fou : les maquettes PDF ne doivent jamais être publiées
+      - run: test -z "$(find dist -iname '*.pdf' | head -1)"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

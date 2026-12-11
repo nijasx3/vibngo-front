@@ -467,6 +467,14 @@
       "offset": 100,
       "nights": 10,
       "detail": false
+    },
+    {
+      "id": "patagonie",
+      "title": "Patagonie, Argentine",
+      "image": "patagonie.jpg",
+      "offset": 127,
+      "nights": 10,
+      "detail": false
     }
   ],
   "tokyo": {

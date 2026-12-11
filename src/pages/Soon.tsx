@@ -1,4 +1,4 @@
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from '../ui/router';
 import { Empty, Header } from '../components/ui';
 
 const LABELS: Record<string, string> = { trip: 'Voyage' };

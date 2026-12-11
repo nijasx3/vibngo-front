@@ -1,3 +1,4 @@
+import { budgetText } from './cities';
 import type { Draft, Itinerary, LegMode, Stop } from '../types';
 import { tripTemplate, rome } from '../api/mockApi';
 import { addDays, diffDays, fmtRange, iso, parseISO, today } from './dates';
@@ -19,6 +20,19 @@ export function buildVibiItinerary(startDate = iso(today())): Itinerary {
   };
 }
 
+/** Itinéraire proposé par Vibi à partir des critères saisis (dates, voyageurs, transport, hébergement). Contenu : modèle Rome du prototype. */
+export function buildVibiFromDraft(d: Draft): Itinerary {
+  const n = daysBetween(d.startDate, d.endDate);
+  const days = Array.from({ length: n }, (_, i) =>
+    ((tripTemplate.days as unknown as [string, string, string, string | null][][])[i] ?? []).map(([time, title, sub, tag]) => ({ id: uid(), time, title, sub, tag: tag ?? undefined })));
+  const base = buildVibiItinerary(d.startDate);
+  return {
+    ...base, startDate: d.startDate, endDate: d.endDate, days, travelers: Math.max(1, d.adults + d.children),
+    transportOut: d.transportOut, transportBack: d.transportBack,
+    lodging: d.lodging === 'Hôtel' ? base.lodging : `${d.lodging} · ${Math.max(1, n - 1)} nuits`,
+  };
+}
+
 export const daysBetween = (start: string, end: string) =>
   Math.max(1, Math.round((parseISO(end).getTime() - parseISO(start).getTime()) / 86400000) + 1);
 
@@ -26,8 +40,8 @@ export const emptyDays = (start: string, end: string): Stop[][] => Array.from({ 
 
 export function buildManualItinerary(d: Draft): Itinerary {
   return {
-    id: uid('it'), title: 'Voyage à Rome', destination: rome.title, startDate: d.startDate, endDate: d.endDate, travelers: 2,
-    budget: d.budget, transportOut: d.transportOut, transportBack: d.transportBack, lodging: d.lodging,
+    id: uid('it'), title: 'Voyage à Rome', destination: rome.title, startDate: d.startDate, endDate: d.endDate, travelers: Math.max(1, d.adults + d.children),
+    budget: budgetText(d), transportOut: d.transportOut, transportBack: d.transportBack, lodging: d.lodging,
     days: d.days.map((day) => day.slice().sort(byTime)), saved: false, source: 'manual', legModes: {},
   };
 }
