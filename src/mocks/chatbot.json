@@ -1,24 +1,89 @@
 {
-  "welcome": "Salut {name} ! Je peux adapter ton programme, te donner les infos visa ou la météo. Que veux-tu faire ?",
+  "welcome": "Salut {name} ! Je peux t’aider à trouver une destination et à préparer ton prochain voyage.",
+  "intro": "Salut {name}, moi c’est Vibi ! Je peux t’aider à ajuster ton itinéraire à {city} et répondre à tes questions.",
+  "tripWelcome": "Salut {name} ! Comment puis-je t’aider pour ton voyage à {city} ?",
   "suggestions": [
+    {
+      "id": "destinations",
+      "label": "Destinations",
+      "message": "J’aimerais partir quelques jours dans un endroit où je peux marcher et profiter de la nature.",
+      "reply": "Pour un séjour en pleine nature, tu peux commencer par regarder la Patagonie. Tu veux découvrir d’autres idées de destinations ?",
+      "cta": { "label": "Explorer les destinations", "to": "/explore" }
+    },
+    { "id": "create", "label": "Créer un voyage", "go": "/create/vibi" },
+    {
+      "id": "visa",
+      "label": "Infos visa",
+      "message": "Est-ce que j’ai besoin d’un visa pour l’Italie ?",
+      "reply": "Pour l’Italie, un citoyen de l’UE n’a pas besoin de visa : une carte d’identité ou un passeport en cours de validité suffit."
+    }
+  ],
+  "tripChips": [
     {
       "id": "edit",
       "label": "Modifier une activité",
-      "reply": "Ouvre ton programme du jour, choisis une étape puis touche Retarder, Reporter ou Changer. Je m'occupe du reste."
+      "message": "Je veux modifier une activité.",
+      "reply": "Ouvre ton programme du jour, choisis une étape puis touche Retarder, Reporter ou Changer. Je m’occupe du reste."
     },
     {
       "id": "visa",
       "label": "Infos visa",
-      "reply": "Pour l'Italie, un citoyen de l'UE n'a pas besoin de visa : une carte d'identité ou un passeport en cours de validité suffit."
+      "message": "Est-ce que j’ai besoin d’un visa pour l’Italie ?",
+      "reply": "Pour l’Italie, un citoyen de l’UE n’a pas besoin de visa : une carte d’identité ou un passeport en cours de validité suffit."
     },
     {
       "id": "meteo",
       "label": "Météo",
-      "reply": "Il fait 28 °C à Rome aujourd'hui, avec un temps changeant ce soir (données fictives du prototype)."
+      "message": "Quel temps fera-t-il à Rome ?",
+      "reply": "Il fait 28 °C à Rome aujourd’hui, avec un temps changeant ce soir (données fictives du prototype)."
     }
   ],
-  "fallback": "Dans ce prototype, je réponds aux suggestions proposées au-dessus. Choisis-en une pour continuer.",
-  "createWelcome": "Où veux-tu partir ? Indique tes dates, ton budget, ton transport, les villes à visiter et qui t'accompagne.",
+  "menu": {
+    "title": "Demander à Vibi",
+    "section": "Ton voyage à {city}",
+    "items": [
+      { "id": "add", "label": "Ajouter une activité" },
+      { "id": "remove", "label": "Retirer une activité" },
+      { "id": "replace", "label": "Remplacer une activité" },
+      { "id": "help", "label": "Obtenir de l’aide" }
+    ]
+  },
+  "flows": {
+    "add": {
+      "message": "Ajoute la fontaine de Trevi après le dîner.",
+      "reply": "Je peux l’ajouter à 21 h 30, après le dîner à Trastevere.",
+      "already": "La fontaine de Trevi est déjà dans ton itinéraire.",
+      "cta": "Ajouter à l’itinéraire",
+      "stop": { "time": "21:30", "title": "Fontaine de Trevi", "sub": "Patrimoine · 30 min" },
+      "note": "Fontaine de Trevi ajoutée · 21 h 30"
+    },
+    "remove": {
+      "message": "Je voudrais retirer le Forum romain de l’itinéraire.",
+      "reply": "Je peux retirer le Forum romain et laisser le reste de la journée tel quel.",
+      "already": "Le Forum romain n’est plus dans ton itinéraire.",
+      "cta": "Retirer de l’itinéraire",
+      "stopTitle": "Forum Romain",
+      "note": "Forum romain retiré par Vibi"
+    },
+    "replace": {
+      "message": "Je veux remplacer {title} du jour {day} par quelque chose de plus calme.",
+      "reply": "Voici trois alternatives pour le {date}.",
+      "cta": "Choisir",
+      "alternatives": [
+        { "title": "Musée Borghèse", "sub": "Art & nature · 2 h · Billet ~18 €", "image": "borghese.jpg" },
+        { "title": "Villa d’Este", "sub": "Jardins historiques · Tivoli · 1 h 30", "image": "villa-este.jpg" },
+        { "title": "Parc de la Villa Ada", "sub": "Balade & pique-nique · Gratuit", "image": "pincio.jpg" }
+      ],
+      "context": "Patrimoine antique"
+    },
+    "help": {
+      "message": "Je ne retrouve plus ma confirmation de vol.",
+      "reply": "La référence de ton vol est dans Mes réservations. Je t’ouvre le détail pour que tu puisses la retrouver.",
+      "cta": "Voir la référence"
+    }
+  },
+  "fallback": "Dans ce prototype, je réponds aux suggestions proposées. Choisis-en une pour continuer.",
+  "createWelcome": "Où veux-tu partir ? Indique tes dates, ton budget, ton transport, les villes à visiter et qui t’accompagne.",
   "createExample": "Rome du 4 au 11 juillet, 1 500 € par personne, aller en train.",
-  "createReply": "J'ai préparé ton programme à Rome et prévu un aller en train. Tu peux vérifier les étapes et les trajets."
+  "createReply": "J’ai préparé ton itinéraire à Rome et prévu un aller en train. Tu peux vérifier les étapes et les trajets."
 }

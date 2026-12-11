@@ -18,6 +18,8 @@ export interface EventItem {
   id: string; title: string; dayOffset: number; city: string; hour: string;
   category?: string; image?: string; credit?: string; organizer?: string; seats?: number; about?: string;
   meeting?: string; meetingAddress?: string; meetingNote?: string; practical?: string;
+  /** date ISO fixe (événements créés par l'utilisateur) ; sinon `dayOffset` à partir d'aujourd'hui */
+  date?: string; own?: boolean;
 }
 
 export interface Stop { id: string; time: string; title: string; sub: string; tag?: string }
@@ -45,3 +47,7 @@ export interface Souvenir { id: string; date: string; title: string; text: strin
 export interface Reminder { id: string; title: string; date: string; time: string }
 export interface Collab { friendId: string; name: string; access: 'edit' | 'view'; status: 'pending' | 'accepted' }
 export interface UserActivity { id: string; name: string; offered_by: string; subscriptions: number; date: string }
+
+export interface ChatMsg { id: string; from: 'me' | 'them'; text: string; time: string; unread?: boolean }
+export type Finish = 'locked' | 'bronze' | 'silver' | 'gold';
+export type RequestState = 'pending' | 'accepted' | 'declined';

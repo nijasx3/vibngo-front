@@ -75,7 +75,8 @@ export function SouvenirForm() {
   const { id } = useParams();
   const it = useStore((s) => s.user!.current_itinerary);
   const existing = useStore((s) => s.souvenirs.find((x) => x.id === id));
-  const { addSouvenir, updateSouvenir, removeSouvenir, showToast } = useStore();
+  const { addSouvenir, updateSouvenir, removeSouvenir, showToast, unlockTrophy } = useStore();
+  const firstEver = useStore((s) => s.souvenirs.length === 0 && !s.trophies.carnettiste);
   const fileRef = useRef<HTMLInputElement>(null);
   const clamp = (d: string) => (it ? (d < it.startDate ? it.startDate : d > it.endDate ? it.endDate : d) : d);
   const [date, setDate] = useState(() => existing?.date ?? clamp(iso(today())));
@@ -103,6 +104,7 @@ export function SouvenirForm() {
     const data = { date, title: title.trim(), text: text.trim(), feeling, photos };
     if (existing) { updateSouvenir(existing.id, data); showToast('Souvenir modifié'); nav('/carnet', { replace: true }); return; }
     addSouvenir(data);
+    if (unlockTrophy('carnettiste')) { nav('/trophy/carnettiste', { replace: true }); return; }
     showToast('Souvenir enregistré');
     nav('/carnet', { replace: true });
   };
@@ -110,7 +112,7 @@ export function SouvenirForm() {
   const d = parseISO(date);
   return (
     <>
-      <Header title={existing ? 'Modifier le souvenir' : 'Ajouter un souvenir'} subtitle={it.destination} onBack={() => nav('/carnet')} />
+      <Header title={existing ? 'Modifier le souvenir' : firstEver ? 'Premier souvenir' : 'Ajouter un souvenir'} subtitle={it.destination} onBack={() => nav('/carnet')} />
       <div className="flex flex-col gap-2.5 px-5 pb-4">
         <Field label="Date" value={`${fmtDayMonth(d)} ${d.getFullYear()}`} onClick={() => setSheet('date')} />
         <Field label="Titre"><input aria-label="Titre" data-testid="s-title" value={title} maxLength={60} onChange={(e) => setTitle(e.target.value)} placeholder="Donne un titre à ton souvenir" className={input} /></Field>

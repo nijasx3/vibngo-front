@@ -20,11 +20,10 @@ export default function Result() {
 
   if (!profile) {
     return (
-      <div role="status" aria-live="polite" className="flex flex-1 flex-col items-center justify-center gap-5 px-8 text-center">
-        <img src={img('vibi-oiseau.png')} alt="" className="h-32" />
-        <div className="spin h-8 w-8 rounded-full border-4 border-sable border-t-orange" />
-        <h1 className="t-h3 text-[18px]">Vibi analyse tes réponses…</h1>
-        <p className="t-body text-muted">Ton profil voyageur arrive dans un instant.</p>
+      <div role="status" aria-live="polite" className="flex flex-1 flex-col items-center justify-center gap-4 px-8 pb-10 text-center">
+        <img src={img('vibi-oiseau.png')} alt="" className="h-[150px]" />
+        <h1 className="t-h3 text-[20px]">Un instant…</h1>
+        <p className="sr-only">Vibi analyse tes réponses pour trouver ton profil voyageur.</p>
       </div>
     );
   }

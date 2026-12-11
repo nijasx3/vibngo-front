@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Bookmark, Heart, Link2, MessageCircle, Plus, Star } from 'lucide-react';
 import { Avatar, Stars, TopBar, cx } from '../components/ui';
 import { communityData } from '../api/mockApi';
@@ -6,12 +7,12 @@ import { useStore } from '../state/store';
 import { addDays, fmtDayMonth, today } from '../lib/dates';
 
 export default function Community() {
-  const { user, activities, maybe, joinInvitation, leaveInvitation, setMaybe, toggleLike, showToast } = useStore();
+  const { user, activities, maybe, joinInvitation, leaveInvitation, setMaybe, toggleLike, showToast, postLiked: likedPost, togglePostLike, published, postComments } = useStore();
+  const nav = useNavigate();
   const inv = communityData.invitation;
   const post = communityData.post;
   const joined = activities.some((a) => a.id === inv.id);
   const seats = inv.seats - (joined ? 1 : 0);
-  const [likedPost, setLikedPost] = useState(false);
   const [comments, setComments] = useState<{ who: string; text: string }[]>([communityData.invitation.comment]);
   const [draft, setDraft] = useState('');
   const saved = !!user?.like.includes(post.id);
@@ -38,15 +39,19 @@ export default function Community() {
           </div>
         ))}
       </div>
-      <div className="flex items-baseline justify-between px-5 pt-2"><h2 className="t-small text-[13px] font-bold">Fil de voyage</h2><button onClick={() => showToast('Publier : bientôt disponible')} className="text-[13px] font-bold">Publier</button></div>
+      <div className="flex items-baseline justify-between px-5 pt-2"><h2 className="t-small text-[13px] font-bold">Fil de voyage</h2><button data-testid="publish-open" onClick={() => nav('/community/publish')} className="text-[13px] font-bold">Publier</button></div>
 
       <div className="flex flex-col gap-5 px-5 pb-6 pt-3">
+        {published && user?.current_itinerary && <article data-testid="my-post" className="rounded-lg bg-sable p-4">
+          <div className="flex items-center gap-3"><Avatar initials={initials} size={36} /><div><div className="t-h3 text-[15px]">{user.name}</div><div className="t-small text-muted">À l’instant</div></div></div>
+          <p className="t-body mt-2">{published.caption}</p>
+          <div className="mt-2 rounded-lg bg-brun px-4 py-3 text-white"><div className="text-[17px] font-bold">{user.current_itinerary.destination}</div></div></article>}
         <article>
-          <div className="flex items-center gap-3"><Avatar initials={post.initials} size={36} /><div><div className="t-h3 text-[15px]">{post.author}</div><div className="t-small text-muted">{post.role} · {post.when} · {post.where}</div></div></div>
-          <div className="mt-3 overflow-hidden rounded-xl"><img src={`${import.meta.env.BASE_URL}img/${post.image}`} alt="" className="h-[80px] w-full object-cover" /><div className="bg-brun px-4 py-3 text-white"><div className="text-[17px] font-bold">{post.title}</div><div className="t-small text-white/85">{post.text}</div></div></div>
+          <button onClick={() => nav('/viber/marie')} className="flex items-center gap-3 text-left"><Avatar initials={post.initials} size={36} /><div><div className="t-h3 text-[15px]">{post.author}</div><div className="t-small text-muted">{post.role} · {post.when} · {post.where}</div></div></button>
+          <button onClick={() => nav('/community/post')} aria-label="Ouvrir la publication" className="mt-3 block w-full overflow-hidden rounded-xl text-left"><img src={`${import.meta.env.BASE_URL}img/${post.image}`} alt="" className="h-[80px] w-full object-cover" /><div className="bg-brun px-4 py-3 text-white"><div className="text-[17px] font-bold">{post.title}</div><div className="t-small text-white/85">{post.text}</div></div></button>
           <div className="mt-3 flex items-center gap-4 text-[13px]">
-            <button onClick={() => setLikedPost(!likedPost)} aria-pressed={likedPost} className="flex items-center gap-1.5"><Heart size={19} className={likedPost ? 'text-orange' : ''} fill={likedPost ? 'currentColor' : 'none'} />{post.likes + (likedPost ? 1 : 0)}</button>
-            <span className="flex items-center gap-1.5"><MessageCircle size={19} />{post.comments}</span>
+            <button onClick={togglePostLike} aria-pressed={likedPost} className="flex items-center gap-1.5"><Heart size={19} className={likedPost ? 'text-orange' : ''} fill={likedPost ? 'currentColor' : 'none'} />{post.likes + (likedPost ? 1 : 0)}</button>
+            <button onClick={() => nav('/community/post')} aria-label="Voir les commentaires" className="flex items-center gap-1.5"><MessageCircle size={19} />{post.comments + postComments.length}</button>
             <button aria-label="Copier le lien" onClick={() => showToast('Lien copié (simulation)')}><Link2 size={19} /></button>
             <div className="flex-1" />
             <button aria-label={saved ? 'Retirer des sauvegardes' : 'Sauvegarder la publication'} aria-pressed={saved} onClick={() => { toggleLike(post.id); showToast(saved ? 'Retiré de tes sauvegardes' : 'Publication sauvegardée'); }}><Bookmark size={19} className={saved ? 'text-orange' : ''} fill={saved ? 'currentColor' : 'none'} /></button>

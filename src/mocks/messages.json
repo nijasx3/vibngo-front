@@ -1,0 +1,36 @@
+{
+  "inbox": {
+    "ines": [
+      {
+        "from": "me",
+        "text": "Salut Inès ! Tu connais un endroit calme à Rome pour se balader ?",
+        "time": "09:14"
+      },
+      {
+        "from": "them",
+        "text": "Oui, je pensais justement à la Villa Borghèse.",
+        "time": "09:22"
+      },
+      {
+        "from": "them",
+        "text": "On se retrouve à 10 h devant l’entrée de la Villa Borghèse ?",
+        "time": "09:41",
+        "unread": true
+      }
+    ]
+  },
+  "request": {
+    "id": "claire",
+    "name": "Claire M.",
+    "text": "Souhaite rejoindre ton réseau"
+  },
+  "nearby": {
+    "eventId": "ev-balade-photo",
+    "place": {
+      "id": "pincio",
+      "title": "Terrasse du Pincio",
+      "image": "pincio.jpg",
+      "text": "Tu es à proximité de la terrasse du Pincio."
+    }
+  }
+}

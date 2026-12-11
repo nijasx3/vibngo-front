@@ -45,6 +45,18 @@
       "name": "Lucas M.",
       "sub": "Voyageur VibnGo",
       "initials": "LM"
+    },
+    {
+      "id": "ines",
+      "name": "Inès R.",
+      "sub": "Voyageuse VibnGo",
+      "initials": "IR"
+    },
+    {
+      "id": "claire",
+      "name": "Claire M.",
+      "sub": "Voyageuse VibnGo",
+      "initials": "CM"
     }
   ],
   "post": {
@@ -94,5 +106,78 @@
     "likes": 347,
     "comments": 28,
     "image": "patagonie.jpg"
-  }
+  },
+  "postComments": [
+    {
+      "who": "Tom Bernard",
+      "initials": "TB",
+      "time": "Il y a 1 h",
+      "text": "La lumière est incroyable ! Vous êtes partis tôt pour arriver au mirador ?"
+    },
+    {
+      "who": "Sarah D.",
+      "initials": "SD",
+      "time": "Il y a 48 min",
+      "text": "Ça donne envie de partir en Patagonie. J’ai enregistré la publication !"
+    },
+    {
+      "who": "Marie Leclerc",
+      "initials": "ML",
+      "time": "Il y a 35 min",
+      "text": "Oui, on est partis tôt pour profiter du sentier avant qu’il y ait du monde."
+    },
+    {
+      "who": "Lucas M.",
+      "initials": "LM",
+      "time": "Il y a 20 min",
+      "text": "Merci pour le partage, je garde l’idée pour mon prochain voyage."
+    }
+  ],
+  "marie": {
+    "id": "marie",
+    "name": "Marie Leclerc",
+    "type": "Explorateur Aventurier",
+    "city": "Nantes, France",
+    "about": "J’aime les longues randonnées, les cafés de quartier et les voyages où on prend le temps de s’arrêter.",
+    "carnetLabel": "Rome · Souvenirs de Marie"
+  },
+  "marieCarnet": {
+    "title": "Rome avec Marie",
+    "days": 7,
+    "souvenirs": [
+      {
+        "j": 1,
+        "date": "4 juil.",
+        "title": "Arrivée à Rome",
+        "text": "L’aéroport Fiumicino était calme. Premier coucher de soleil sur le Tibre depuis le pont.",
+        "feeling": "Émerveillement",
+        "image": "tibre.jpg"
+      },
+      {
+        "j": 2,
+        "date": "5 juil.",
+        "title": "Journée patrimoine",
+        "text": "Le Colisée nous a coupé le souffle ! Déjeuner chez Travertino, avec des supplì.",
+        "feeling": "Magnifique",
+        "image": "colisee-bw.jpg"
+      },
+      {
+        "j": 3,
+        "date": "6 juil.",
+        "title": "Vatican et Trastevere",
+        "text": "Chapelle Sixtine : une heure d’émotion pure. Soirée dans les ruelles de Trastevere.",
+        "feeling": "Spirituel",
+        "image": "trastevere.jpg"
+      },
+      {
+        "j": 4,
+        "date": "7 juil.",
+        "title": "Fontaine de Trevi",
+        "text": "On est passés tôt à la fontaine, avant la foule.",
+        "feeling": "Émerveillement",
+        "image": "trevi.jpg"
+      }
+    ]
+  },
+  "publishCaption": "Une semaine à Rome entre patrimoine et pauses gourmandes."
 }

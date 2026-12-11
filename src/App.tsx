@@ -23,7 +23,8 @@ import Trips from './pages/Trips';
 import Trip from './pages/Trip';
 import TripSaved from './pages/TripSaved';
 import Create from './pages/Create';
-import Vibi from './pages/Vibi';
+import { EventFilters, EventNew, EventParticipants } from './pages/Events';
+import Vibi, { VibiFlow } from './pages/Vibi';
 import Proposal from './pages/Proposal';
 import Modify from './pages/Modify';
 import Transport from './pages/Transport';
@@ -35,6 +36,10 @@ import { Leg, RouteCompare, RouteDetail } from './pages/Routes';
 import Collaborate from './pages/Collaborate';
 import { Carnet, CarnetPreview, CarnetVisibility, SouvenirForm } from './pages/Carnet';
 import { ChooseTrip, PlanVisit } from './pages/PlanVisit';
+import { Chat, Messages } from './pages/Messages';
+import { FriendRequest, NearbyEvent, NearbyPlace, Notifications, RequestDone } from './pages/Notifications';
+import { AllTrophies, RewardDetail, Rewards, TrophyUnlocked } from './pages/Trophies';
+import { PostDetail, PublishItinerary, Published, VibeCarnet, VibeProfile } from './pages/CommunityExtra';
 import Soon from './pages/Soon';
 
 export default function App() {
@@ -55,6 +60,9 @@ export default function App() {
           <Route path="/explore" element={<Explore />} />
           <Route path="/place/:id" element={<Place />} />
           <Route path="/destination/rome" element={<Destination />} />
+          <Route path="/events/filters" element={<EventFilters />} />
+          <Route path="/events/participants" element={<EventParticipants />} />
+          <Route path="/events/new" element={<EventNew />} />
           <Route path="/event/:id" element={<Event />} />
           <Route path="/community" element={<Community />} />
           <Route path="/profile" element={<Profile />} />
@@ -81,10 +89,27 @@ export default function App() {
           <Route path="/carnet/visibility" element={<CarnetVisibility />} />
           <Route path="/plan" element={<ChooseTrip />} />
           <Route path="/plan/visit" element={<PlanVisit />} />
+          <Route path="/messages" element={<Messages />} />
+          <Route path="/messages/:id" element={<Chat />} />
+          <Route path="/notifications" element={<Notifications />} />
+          <Route path="/request" element={<FriendRequest />} />
+          <Route path="/request/done" element={<RequestDone />} />
+          <Route path="/nearby/event" element={<NearbyEvent />} />
+          <Route path="/nearby/place" element={<NearbyPlace />} />
+          <Route path="/trophies" element={<AllTrophies />} />
+          <Route path="/trophy/:id" element={<TrophyUnlocked />} />
+          <Route path="/rewards" element={<Rewards />} />
+          <Route path="/rewards/:id" element={<RewardDetail />} />
+          <Route path="/community/post" element={<PostDetail />} />
+          <Route path="/community/publish" element={<PublishItinerary />} />
+          <Route path="/community/published" element={<Published />} />
+          <Route path="/viber/marie" element={<VibeProfile />} />
+          <Route path="/viber/marie/carnet" element={<VibeCarnet />} />
           <Route path="/trip-saved" element={<TripSaved />} />
           <Route path="/create" element={<Create />} />
           <Route path="/create/vibi" element={<Vibi mode="create" />} />
           <Route path="/vibi" element={<Vibi mode="chat" />} />
+          <Route path="/vibi/ask/:flow" element={<VibiFlow />} />
           <Route path="/proposal" element={<Proposal />} />
           <Route path="/modify" element={<Modify />} />
           <Route path="/transport" element={<Transport />} />

@@ -1,8 +1,8 @@
 import { create } from 'zustand';
-import type { Collab, Draft, Itinerary, LegMode, Parameters, Reminder, Review, Souvenir, Stop, UserActivity } from '../types';
+import type { ChatMsg, Collab, Draft, EventItem, Finish, RequestState, Itinerary, LegMode, Parameters, Reminder, Review, Souvenir, Stop, UserActivity } from '../types';
 import { addDays, iso, today } from '../lib/dates';
 import { buildManualItinerary, buildVibiItinerary, emptyDays, setLegMode as setLeg, uid } from '../lib/itinerary';
-import { ACTIVITIES, communityData, userSeed } from '../api/mockApi';
+import { ACTIVITIES, communityData, messagesData, trophiesData, userSeed } from '../api/mockApi';
 
 /** Délai (ms) avant que l’ami invité « accepte » : simulation, il n’y a pas de back. */
 export const COLLAB_ACCEPT_DELAY = 8000;
@@ -34,9 +34,12 @@ interface State {
   /** Inscriptions (forme du Word : name, offered_by, subscriptions, date). */
   activities: UserActivity[];
   eventsJoined: string[];
+  userEvents: EventItem[];
   requested: string[];
   maybe: boolean;
   proposal: Itinerary | null;
+  /** Modification demandée à Vibi, en attente d'enregistrement (bandeau + jour à afficher sur « Ton itinéraire »). */
+  proposalEdit: { note: string; day: number } | null;
   draft: Draft;
   reviews: Record<string, Review[]>;
   /** Carnet de voyage : souvenirs, visibilité (privé par défaut) */
@@ -44,6 +47,16 @@ interface State {
   carnetPublic: boolean;
   reminders: Reminder[];
   collab: Collab | null;
+  /** Messagerie privée : conversations par ami, demande d'ami reçue, notifications lues, trophées et XP */
+  messages: Record<string, ChatMsg[]>;
+  friendRequest: RequestState;
+  readNotifs: string[];
+  xp: number;
+  trophies: Record<string, Finish>;
+  /** Communauté : like de la publication de Marie, commentaires de l'utilisateur, itinéraire publié */
+  postLiked: boolean;
+  postComments: { text: string; time: string }[];
+  published: { caption: string } | null;
   toast: string | null;
   signup: (name: string) => void;
   setAnswers: (a: string[]) => void;
@@ -57,9 +70,12 @@ interface State {
   setMaybe: (v: boolean) => void;
   toggleActivity: (id: string) => void;
   toggleEvent: (id: string) => void;
+  addEvent: (e: EventItem) => void;
   requestViber: (id: string) => void;
   addReview: (placeId: string, r: Review) => void;
   setProposal: (it: Itinerary | null) => void;
+  startVibiEdit: (it: Itinerary, note: string, day: number) => void;
+  clearVibiEdit: () => void;
   newProposal: () => Itinerary;
   setDraft: (d: Partial<Draft>) => void;
   resetDraft: () => void;
@@ -72,6 +88,15 @@ interface State {
   sendInvite: (friendId: string, name: string, access: Collab['access']) => void;
   acceptInvite: () => void;
   setLegMode: (a: Stop, b: Stop, mode: LegMode) => void;
+  sendMessage: (friendId: string, text: string) => void;
+  markRead: (friendId: string) => void;
+  answerRequest: (accept: boolean) => void;
+  readNotif: (id: string) => void;
+  /** Débloque un trophée (une seule fois) et ajoute son XP ; renvoie false s'il l'était déjà. */
+  unlockTrophy: (id: string) => boolean;
+  togglePostLike: () => void;
+  addPostComment: (text: string) => void;
+  publishItinerary: (caption: string) => void;
   saveItinerary: (it: Itinerary) => void;
   updateItinerary: (fn: (it: Itinerary) => Itinerary | null, errorMsg?: string) => void;
   loadDemoItinerary: () => void;
@@ -87,15 +112,25 @@ const initial = {
   quizDate: null as string | null,
   activities: [] as UserActivity[],
   eventsJoined: [] as string[],
+  userEvents: [] as EventItem[],
   requested: [] as string[],
   maybe: false,
   proposal: null as Itinerary | null,
+  proposalEdit: null as { note: string; day: number } | null,
   draft: makeDraft(),
   reviews: {} as Record<string, Review[]>,
   souvenirs: [] as Souvenir[],
   carnetPublic: false,
   reminders: [] as Reminder[],
   collab: null as Collab | null,
+  messages: Object.fromEntries(Object.entries(messagesData.inbox).map(([k, v]) => [k, v.map((m, i) => ({ ...m, id: `seed-${k}-${i}` }))])) as Record<string, ChatMsg[]>,
+  friendRequest: 'pending' as RequestState,
+  readNotifs: [] as string[],
+  xp: 0,
+  trophies: {} as Record<string, Finish>,
+  postLiked: false,
+  postComments: [] as { text: string; time: string }[],
+  published: null as { caption: string } | null,
   toast: null as string | null,
 };
 
@@ -135,11 +170,14 @@ export const useStore = create<State>()((set, get) => ({
       };
     });
   },
+  addEvent: (e) => set((s) => ({ userEvents: [e, ...s.userEvents] })),
   toggleEvent: (id) => set((s) => ({ eventsJoined: s.eventsJoined.includes(id) ? s.eventsJoined.filter((x) => x !== id) : [...s.eventsJoined, id] })),
   requestViber: (id) => set((s) => (s.requested.includes(id) ? s : { requested: [...s.requested, id] })),
   addReview: (placeId, r) => set((s) => ({ reviews: { ...s.reviews, [placeId]: [r, ...(s.reviews[placeId] ?? [])] } })),
   setProposal: (proposal) => set({ proposal }),
-  newProposal: () => { const it = buildVibiItinerary(); set({ proposal: it }); return it; },
+  startVibiEdit: (it, note, day) => set({ proposal: it, proposalEdit: { note, day } }),
+  clearVibiEdit: () => set({ proposalEdit: null }),
+  newProposal: () => { const it = buildVibiItinerary(); set({ proposal: it, proposalEdit: null }); return it; },
   setDraft: (d) => set((s) => ({ draft: { ...s.draft, ...d } })),
   resetDraft: () => set({ draft: makeDraft() }),
   addDraftStop: (day, stop) => set((s) => ({ draft: { ...s.draft, days: s.draft.days.map((d, i) => (i === day ? [...d, stop].sort((a, b) => a.time.localeCompare(b.time)) : d)) } })),
@@ -163,6 +201,30 @@ export const useStore = create<State>()((set, get) => ({
     set({ collab: { ...c, status: 'accepted' }, toast: `${c.name.split(' ')[0]} a accepté ton invitation` });
   },
   setLegMode: (a, b, mode) => get().updateItinerary((it) => setLeg(it, a, b, mode)),
+  sendMessage: (fid, text) => {
+    const now = new Date();
+    const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    set((s) => ({ messages: { ...s.messages, [fid]: [...(s.messages[fid] ?? []), { id: uid('m'), from: 'me', text: text.trim(), time }] } }));
+  },
+  markRead: (fid) => set((s) => (s.messages[fid]?.some((m) => m.unread) ? { messages: { ...s.messages, [fid]: s.messages[fid].map((m) => ({ ...m, unread: false })) } } : s)),
+  answerRequest: (accept) => set((s) => {
+    const id = messagesData.request.id;
+    if (s.friendRequest !== 'pending' || !s.user) return s;
+    return { friendRequest: accept ? 'accepted' : 'declined', user: accept ? { ...s.user, friends: [...s.user.friends, id] } : s.user };
+  }),
+  readNotif: (id) => set((s) => (s.readNotifs.includes(id) ? s : { readNotifs: [...s.readNotifs, id] })),
+  unlockTrophy: (id) => {
+    const rule = (trophiesData.unlock as Record<string, { xp: number; finish: Finish }>)[id];
+    if (!rule || get().trophies[id]) return false;
+    set((s) => ({ trophies: { ...s.trophies, [id]: rule.finish }, xp: s.xp + rule.xp }));
+    return true;
+  },
+  togglePostLike: () => set((s) => ({ postLiked: !s.postLiked })),
+  addPostComment: (text) => {
+    const d = new Date();
+    set((s) => ({ postComments: [...s.postComments, { text: text.trim(), time: `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` }] }));
+  },
+  publishItinerary: (caption) => set({ published: { caption: caption.trim() } }),
   saveItinerary: (it) => set((s) => (s.user ? { user: { ...s.user, current_itinerary: { ...it, saved: true } } } : s)),
   updateItinerary: (fn, errorMsg) => {
     const it = get().user?.current_itinerary;

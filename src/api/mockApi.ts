@@ -9,6 +9,8 @@ import trip from '../mocks/trip.json';
 import community from '../mocks/community.json';
 import chatbot from '../mocks/chatbot.json';
 import user from '../mocks/user.json';
+import messages from '../mocks/messages.json';
+import trophies from '../mocks/trophies.json';
 import type { Activity, Destination, EventItem, Place, Question, Viber } from '../types';
 import { PROFILES, scoreProfile } from '../lib/scoring';
 
@@ -25,6 +27,9 @@ export const tripTemplate = trip;
 export const communityData = community;
 export const chatbotScript = chatbot;
 export const userSeed = user;
+export const messagesData = messages;
+export const trophiesData = trophies;
+export const personById = (id: string) => community.friends.find((f) => f.id === id);
 
 export const placeById = (id: string) => PLACES.find((p) => p.id === id);
 export const profileById = (id: string | null) => PROFILES.find((p) => p.id === id);

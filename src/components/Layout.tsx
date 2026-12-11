@@ -5,18 +5,18 @@ import { cx } from './ui';
 import { useStore } from '../state/store';
 
 const PUBLIC = ['/', '/signup'];
-const HIDE_NAV = ['/', '/signup', '/intro', '/quiz', '/countries', '/result', '/destinations', '/prepare', '/vibi', '/create/vibi'];
+const HIDE_NAV = ['/', '/signup', '/intro', '/quiz', '/countries', '/result', '/destinations'];
 const SECTIONS: { to: string; label: string; match: string[] }[] = [
-  { to: '/home', label: 'Accueil', match: ['/home', '/discover'] },
-  { to: '/explore', label: 'Explorer', match: ['/explore', '/place', '/destination', '/event'] },
-  { to: '/create', label: 'Créer', match: ['/create', '/proposal', '/modify', '/transport', '/manual', '/trip-saved', '/plan'] },
-  { to: '/community', label: 'Communauté', match: ['/community'] },
-  { to: '/profile', label: 'Profil', match: ['/profile', '/settings', '/saved', '/network', '/trips', '/trip', '/upcoming', '/carnet', '/leg'] },
+  { to: '/home', label: 'Accueil', match: ['/home', '/discover', '/vibi'] },
+  { to: '/explore', label: 'Explorer', match: ['/explore', '/place', '/destination', '/event', '/events'] },
+  { to: '/create', label: 'Créer', match: ['/create', '/proposal', '/modify', '/transport', '/manual', '/trip-saved', '/plan', '/prepare'] },
+  { to: '/community', label: 'Communauté', match: ['/community', '/viber'] },
+  { to: '/profile', label: 'Profil', match: ['/profile', '/settings', '/saved', '/network', '/trips', '/trip', '/upcoming', '/carnet', '/leg', '/trophies', '/trophy', '/rewards'] },
 ];
 const ICONS = [House, Search, Plus, Users, User];
 
 function NavBar({ pathname }: { pathname: string }) {
-  const current = SECTIONS.findIndex((s) => s.match.some((m) => pathname === m || pathname.startsWith(m + '/')));
+  const current = pathname.startsWith('/vibi/') ? 2 : SECTIONS.findIndex((s) => s.match.some((m) => pathname === m || pathname.startsWith(m + '/')));
   return (
     <nav aria-label="Navigation principale" className="relative z-30 grid shrink-0 grid-cols-5 border-t border-trait bg-fond pb-[max(env(safe-area-inset-bottom),10px)]">
       {SECTIONS.map((s, i) => {

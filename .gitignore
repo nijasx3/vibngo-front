@@ -3,3 +3,10 @@ dist
 *.local
 .DS_Store
 .vite
+
+# Maquettes PDF : ne jamais commiter ni publier
+public/pages/
+*.pdf
+_*.tgz
+_*.tar
+_*.sh

@@ -1,0 +1,79 @@
+{
+  "list": [
+    {
+      "id": "explorateur",
+      "name": "Explorateur",
+      "desc": "Découvrir de nouvelles destinations"
+    },
+    {
+      "id": "ecolo",
+      "name": "Écolo",
+      "desc": "Voyager avec des choix plus responsables"
+    },
+    {
+      "id": "sportif",
+      "name": "Sportif",
+      "desc": "Pratiquer des activités sportives en voyage"
+    },
+    {
+      "id": "foodie",
+      "name": "Foodie",
+      "desc": "Goûter aux spécialités locales"
+    },
+    {
+      "id": "carnettiste",
+      "name": "Carnettiste",
+      "desc": "Enregistrer des souvenirs de voyage"
+    },
+    {
+      "id": "curieux",
+      "name": "Curieux",
+      "desc": "Visiter des musées et des monuments"
+    },
+    {
+      "id": "compagnon",
+      "name": "Compagnon de route",
+      "desc": "Participer aux sorties de la communauté"
+    },
+    {
+      "id": "chasseur",
+      "name": "Chasseur de pépites",
+      "desc": "Découvrir des lieux méconnus"
+    }
+  ],
+  "unlock": {
+    "carnettiste": {
+      "text": "Tu as enregistré ton premier souvenir.",
+      "xp": 20,
+      "finish": "bronze"
+    }
+  },
+  "finishLabel": {
+    "locked": "À débloquer",
+    "bronze": "Bronze",
+    "silver": "Argent",
+    "gold": "Or"
+  },
+  "levelXp": 100,
+  "rewards": [
+    {
+      "id": "reduction",
+      "level": 1,
+      "title": "Réduction sur une activité",
+      "tag": "Offre d’exemple · Disponible au niveau 1",
+      "advantage": "10 % sur une activité éligible",
+      "usage": "Présente le code au moment de réserver sur le site du partenaire.",
+      "code": "VIBNGO10"
+    },
+    {
+      "id": "petit-dej",
+      "level": 2,
+      "title": "Petit déjeuner offert"
+    },
+    {
+      "id": "activite",
+      "level": 3,
+      "title": "Une activité offerte"
+    }
+  ]
+}

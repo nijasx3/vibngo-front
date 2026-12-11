@@ -1,6 +1,8 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
+import { useStore } from '../state/store';
+import { buildNotifications } from '../lib/notifications';
 import { ArrowLeft, Bell, Check, ChevronRight, ImageOff, Star } from 'lucide-react';
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
@@ -16,18 +18,21 @@ export function Logo({ className }: { className?: string }) {
 
 /** Barre supérieure : logo, Messages, puce Vibi, cloche. Les écrans « bientôt » pointent vers /soon. */
 export function TopBar({ bare = false }: { bare?: boolean }) {
+  const s = useStore();
   if (bare) return <div className="px-5 pb-1 pt-4"><Logo /></div>;
+  const unreadMsg = Object.values(s.messages).some((l) => l.some((m) => m.unread));
+  const unreadNotif = s.user ? buildNotifications({ trip: s.user.current_itinerary, params: s.user.parameters, request: s.friendRequest, messages: s.messages, collab: s.collab, read: s.readNotifs }).some((n) => n.unread) : false;
   return (
     <div className="flex items-center gap-2 px-5 pb-1 pt-4">
       <Link to="/home" aria-label="Accueil"><Logo /></Link>
       <div className="flex-1" />
-      <Link to="/soon?page=messages" className="text-[15px] font-medium text-brun">Messages</Link>
+      <Link to="/messages" className="relative text-[15px] font-medium text-brun">Messages{unreadMsg && <span data-testid="msg-dot" aria-label="Nouveau message" className="absolute -right-2 top-0 h-2 w-2 rounded-full bg-orange" />}</Link>
       <Link to="/vibi" aria-label="Ouvrir Vibi, ton assistant" className="flex h-9 items-center gap-2 rounded-lg bg-sable pl-1 pr-3 text-[13px] font-medium">
         <span className="h-7 w-7 overflow-hidden rounded-full bg-white"><img src={img('vibi-pastille.png')} alt="" className="h-full w-full object-cover" /></span>Vibi
       </Link>
-      <Link to="/soon?page=notifications" aria-label="Notifications" className="relative p-1">
+      <Link to="/notifications" aria-label={unreadNotif ? 'Notifications (non lues)' : 'Notifications'} className="relative p-1">
         <Bell size={20} strokeWidth={1.8} />
-        <span className="absolute right-0.5 top-0.5 h-2 w-2 rounded-full bg-orange" />
+        {unreadNotif && <span data-testid="bell-dot" className="absolute right-0.5 top-0.5 h-2 w-2 rounded-full bg-orange" />}
       </Link>
     </div>
   );

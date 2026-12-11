@@ -3,7 +3,7 @@
 Prototype mobile (responsive) de l'application **VibnGO**, développé en React avec des **données mockées** (fichiers JSON).
 Il reprend la **refonte mobile** du design (export « VibnGo — Refonte mobile ») et sert à faire tester l'application à un panel d'utilisateurs : une seule destination (**Rome**), aucun appel réseau.
 
-> **Avancement de la refonte — Lots 1 et 2 sur 3** : nouveau style, les 6 parcours de test, puis voyages, carnet, réservations, déplacements et collaboration. Le lot 3 (messages, trophées/récompenses, notifications) arrive ensuite ; les entrées correspondantes affichent « Bientôt disponible ».
+> **Avancement de la refonte — Lots 1, 2 et 3 sur 3** : nouveau style, les 6 parcours de test, voyages/carnet/réservations/déplacements/collaboration, puis messages, notifications, trophées, XP et récompenses. Restent hors prototype (voir « Limites ») : publier une story, l'écran « Demander à Vibi » et la création d'événement.
 
 ## Lancer le projet
 
@@ -60,6 +60,19 @@ Pour voir l'accueil **avant départ** (compte à rebours J−N), créer un voyag
 
 Les photos d'un souvenir restent en mémoire (comme le reste : un rafraîchissement remet tout à zéro).
 
+## Lot 3 : messages, notifications, trophées
+
+| Écran | Chemin | Remarques |
+|-------|--------|-----------|
+| Messages | « Messages » en haut de l'écran | Une conversation par viber du réseau ; Inès R. a un message non lu (design). Tu peux écrire, l'ami **ne répond pas** (pas de back) |
+| Notifications | cloche en haut | Dérivées de l'état : demande d'ami de Claire M., message d'Inès, suggestion de Vibi, événement à proximité, préparatifs Tokyo, itinéraire partagé, activité d'un ami. La pastille disparaît quand tout est lu |
+| Demande d'ami | notification → Claire M. | Accepter (Claire rejoint le réseau, les messages et la collaboration) ou refuser |
+| À proximité / Près de toi | notifications | Renvoient vers l'événement « Balade photo autour du Colisée » et vers le Pincio |
+| Trophées, progression, récompenses | Profil | Premier souvenir du carnet → « Trophée débloqué : Carnettiste » (+20 XP) ; grille des 8 trophées ; récompenses par niveau ; offre d'exemple VIBNGO10 |
+| Communauté (suite) | Communauté | Détail d'une publication et commentaires, profil de Marie, carnet public de Marie, publier un itinéraire (apparaît dans le fil) |
+
+Les réglages de test agissent : **Événements à proximité** (`notif`) coupe l'alerte « événement à proximité », **Modifications d'itinéraire** coupe la suggestion de Vibi, **Activités des amis** + **Géolocalisation** conditionnent « Près de toi ».
+
 ## Données mockées (`src/mocks/`)
 
 | Fichier | Contenu |
@@ -73,6 +86,8 @@ Les photos d'un souvenir restent en mémoire (comme le reste : un rafraîchissem
 | `trip.json` | itinéraire de Rome (8 jours), trajets par mode, comparaison, réservations, voyages à venir, ressentis, alternatives pour « Changer », suggestions d'activités |
 | `community.json` | fil de la Communauté, invitation de Tom Bernard (`subscriptions`), amis |
 | `chatbot.json` | réponses scriptées de Vibi |
+| `messages.json` | conversation d'Inès R., demande d'ami de Claire M., alertes de proximité |
+| `trophies.json` | 8 trophées, règles de déblocage, niveaux, récompenses |
 
 Modèle : `user = { name, traveler_type, current_itinerary, like, parameters, friends }` ; `activities = [{ name, offered_by, subscriptions, date }]` (voir `src/state/store.ts`). Les écrans ne lisent **jamais** les JSON directement : tout passe par `src/api/mockApi.ts`.
 
@@ -98,4 +113,13 @@ Vite · React 18 · TypeScript · React Router (HashRouter) · Tailwind CSS v4 �
 - Plan du jour : illustration schématique (pas de fond de carte).
 - Réorganiser le programme se fait avec des boutons ↑ ↓ (pas de glisser-déposer).
 - Export PDF du carnet, acceptation de l'invitation et réservations : simulés. Le changement de mode de déplacement ne décale pas les horaires.
-- Messages, notifications, trophées/récompenses : Lot 3.
+- Seul le trophée **Carnettiste** se débloque (règle du design) ; les autres restent verrouillés, leurs règles ne sont pas dans le design. 100 XP par niveau (hypothèse).
+- Les notifications datées (09:10, « Hier ») sont des valeurs fixes du design.
+- Stories, création d'événement, « Demander à Vibi » (ajout/retrait/remplacement par chat) : non faits.
+
+## Lot 4 — nouvelles maquettes (PDF `public/pages`) : première tranche
+
+- **Vibi** (PDF 28) : « Demander à Vibi » (voyage en cours) → ajouter / retirer / remplacer une activité, obtenir de l'aide ; conversation libre sans voyage ; création d'un voyage avec Vibi. Les modifications passent par « Ton itinéraire » (bandeau de Vibi + **Enregistrer**).
+- **Événements** (PDF 12) : bouton de filtres, écran *Filtres événements*, écran *Participants*, *Créer un événement* (depuis la fiche d'un lieu) et page *Événement publié*.
+- **Écrans d'attente** (PDF 30) : « Un instant… » (calcul du profil) et « Vibi prépare ton itinéraire » (avec barre de navigation).
+- Tout reste simulé : les réponses de Vibi sont scriptées (`src/mocks/chatbot.json`), aucun envoi réel.

@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronRight, GripVertical } from 'lucide-react';
-import { Button, Photo, SectionTitle, StepBadge, TopBar, cx } from '../components/ui';
+import { Avatar, Button, Photo, SectionTitle, StepBadge, TopBar, cx } from '../components/ui';
 import MiniMap from '../components/MiniMap';
-import { DESTINATIONS, communityData, profileById, rome, tripTemplate } from '../api/mockApi';
+import { DESTINATIONS, communityData, personById, profileById, rome, tripTemplate } from '../api/mockApi';
 import { useStore } from '../state/store';
 import { dayIndex, delayStop, postponeStop, replaceStop, tripNights } from '../lib/itinerary';
 import { diffDays, fmtDayMonth, fmtLong, fmtRange, parseISO, addDays, today } from '../lib/dates';
@@ -97,6 +97,9 @@ function OngoingHome({ name, it }: { name: string; it: Itinerary }) {
   const { updateItinerary } = useStore();
   const di = Math.min(Math.max(dayIndex(it), 0), it.days.length - 1);
   const stops = it.days[di];
+  const messages = useStore((s) => s.messages);
+  const unreadId = Object.keys(messages).find((k) => messages[k].some((m) => m.unread));
+  const unread = unreadId ? { id: unreadId, name: personById(unreadId)?.name ?? '', initials: personById(unreadId)?.initials ?? '', text: [...messages[unreadId]].reverse().find((m) => m.unread)!.text } : null;
   const [sel, setSel] = useState<string | null>(null);
   const selected = stops.find((s) => s.id === sel)?.id ?? stops[0]?.id;
   const date = addDays(parseISO(it.startDate), di);
@@ -110,6 +113,10 @@ function OngoingHome({ name, it }: { name: string; it: Itinerary }) {
     <>
       <div className="px-5 pt-1"><p className="t-small text-[13px] text-muted">Bonjour, {name}</p><h1 className="t-hero mt-0.5 text-[30px]">Voyage à {it.destination.split(',')[0]}</h1></div>
       <div className="mt-3 flex flex-col gap-4 px-5 pb-6">
+        {unread && <button data-testid="home-message" onClick={() => nav(`/messages/${unread.id}`)} className="flex items-start gap-3 rounded-lg bg-white p-3 text-left shadow-[0_1px_0_rgba(90,46,31,.08)]">
+          <Avatar initials={unread.initials} size={36} tone="sable" />
+          <span className="min-w-0 flex-1"><span className="t-label block">{unread.name} · Nouveau message</span><span className="t-small mt-0.5 block text-[12px]">{unread.text}</span></span>
+          <span className="t-small text-[10px] text-muted">À l’instant</span></button>}
         <MiniMap stops={stops.length} temp={rome.weather} friends={3} />
         <section>
           <div className="flex items-center justify-between"><span className="t-micro text-muted">Le programme</span><span className="t-small text-muted">Touche une étape pour la modifier</span></div>

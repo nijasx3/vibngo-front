@@ -82,6 +82,7 @@ export default function Place() {
           ? <ul className="flex flex-col gap-2">{place.eventIds.map((eid) => { const e = eventById(eid)!; const d = addDays(today(), e.dayOffset); return (
               <li key={eid}><button onClick={() => nav(`/event/${eid}`)} className="flex w-full items-center gap-3 rounded-lg bg-white p-3 text-left"><span className="flex w-11 flex-col items-center rounded-md bg-sable py-1.5"><span className="text-[17px] font-bold leading-none">{String(d.getDate()).padStart(2, '0')}</span><span className="text-[9px] font-bold text-orange">{monthAbbr(d)}</span></span><span><span className="t-h3 block text-[15px]">{e.title}</span><span className="t-small text-muted">{e.city} · {e.hour}</span></span></button></li>); })}</ul>
           : <p className="t-body text-muted">Aucun événement prévu pour ce lieu.</p>)}
+        {tab === 'Événements' && <button data-testid="place-create-event" onClick={() => nav(`/events/new?place=${place.id}`)} className="mt-3 w-full rounded-lg bg-sable py-3 text-[14px] font-bold">+ Créer un événement</button>}
       </div>
 
       <div className="flex flex-col gap-2 px-5 pb-4">
@@ -89,7 +90,7 @@ export default function Place() {
           ? <Button variant="orange" onClick={() => showToast('Réservation non disponible dans le prototype')}>Voir l’offre</Button>
           : <>
             <Button variant="light" stripe={false} className={cx('min-h-11 text-[14px]')} onClick={addToTrip}>Ajouter à un itinéraire</Button>
-            <div className="grid grid-cols-2 gap-2"><Button variant="orange" className="min-h-11 text-[14px]" onClick={() => showToast('Réservation non disponible dans le prototype')}>Réserver la visite</Button><Button variant="light" stripe={false} className="min-h-11 text-[14px]" onClick={() => showToast('Création d’événement : bientôt disponible')}>Créer un événement</Button></div>
+            <div className="grid grid-cols-2 gap-2"><Button variant="orange" className="min-h-11 text-[14px]" onClick={() => showToast('Réservation non disponible dans le prototype')}>Réserver la visite</Button><Button variant="light" stripe={false} className="min-h-11 text-[14px]" onClick={() => nav(`/events/new?place=${place.id}`)}>Créer un événement</Button></div>
           </>}
       </div>
 

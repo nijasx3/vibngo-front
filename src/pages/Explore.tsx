@@ -4,7 +4,8 @@ import { Check, Search, SlidersHorizontal, X } from 'lucide-react';
 import { Button, Chip, Empty, Header, ListRow, Photo, SectionTitle, Sheet, Tabs, TopBar, Avatar, PhotoCard, cx } from '../components/ui';
 import { ACTIVITIES, DESTINATIONS, EVENTS, PLACES, VIBERS, norm, rome } from '../api/mockApi';
 import { useStore } from '../state/store';
-import { addDays, monthAbbr, today } from '../lib/dates';
+import { monthAbbr } from '../lib/dates';
+import { eventDate, filterEvents, type EventFilter } from '../lib/events';
 
 const TABS = ['Lieux', 'Activités', 'Utilisateurs', 'Événements'];
 const TYPES = ['Tous', 'Destinations', 'Monuments', 'Musées', 'Points de vue', 'Parcs', 'Restaurants', 'Hébergements'];
@@ -132,25 +133,28 @@ function UsersTab({ q }: { q: string }) {
   );
 }
 
-function EventsTab({ q }: { q: string }) {
+function EventsTab({ q, filter }: { q: string; filter: EventFilter }) {
   const nav = useNavigate();
-  const { eventsJoined, toggleEvent } = useStore();
-  const list = EVENTS.filter((e) => norm(`${e.title} ${e.city}`).includes(norm(q)));
+  const { eventsJoined, toggleEvent, userEvents, user } = useStore();
+  const list = filterEvents([...userEvents, ...EVENTS].filter((e) => norm(`${e.title} ${e.city}`).includes(norm(q))), filter, user?.current_itinerary ?? null);
+  const filtered = filter.n > 0 || filter.mine;
   return (
     <div className="px-5 pb-6">
-      <h2 className="t-section">Événements à venir</h2>
-      <p className="t-small mt-0.5 text-muted">Des sorties à partager avec d’autres voyageurs.</p>
-      {list.length === 0 && <Empty title={`Aucun résultat pour « ${q} »`} text="Vérifie l’orthographe ou essaie un autre mot-clé." />}
+      <h2 className="t-title text-[22px]">Événements à venir</h2>
+      <p className="t-small mt-0.5 text-muted">{filter.mine ? 'Pendant ton voyage' : 'Toutes les destinations'}</p>
+      {list.length === 0 && <div className="mt-3"><Empty title={filtered ? 'Aucun événement ne correspond' : `Aucun résultat pour « ${q} »`} text={filtered ? 'Modifie tes filtres pour voir plus d’événements.' : 'Vérifie l’orthographe ou essaie un autre mot-clé.'}>{filtered && <Button variant="secondary" onClick={() => nav('/explore?tab=Événements', { replace: true })}>Réinitialiser les filtres</Button>}</Empty></div>}
       <ul className="mt-3 flex flex-col gap-2">{list.map((e) => {
-        const d = addDays(today(), e.dayOffset);
-        const on = eventsJoined.includes(e.id);
+        const d = eventDate(e);
+        const on = eventsJoined.includes(e.id) && !e.own;
         return (
-          <li key={e.id} data-testid={`event-${e.id}`} className="flex items-center gap-3 rounded-lg bg-white p-3">
-            <button onClick={() => nav(`/event/${e.id}`)} className="flex flex-1 items-center gap-3 text-left">
-              <span className="flex w-11 flex-col items-center rounded-md bg-sable py-1.5"><span className="text-[17px] font-bold leading-none">{String(d.getDate()).padStart(2, '0')}</span><span className="text-[9px] font-bold text-orange">{monthAbbr(d)}</span></span>
-              <span className="min-w-0 flex-1"><span className="t-h3 block text-[15px] leading-tight">{e.title}</span><span className="t-small block text-muted">{e.city} · {e.hour}</span></span>
+          <li key={e.id} data-testid={`event-${e.id}`} className="flex items-center gap-3 rounded-lg bg-sable p-2">
+            <button onClick={() => nav(`/event/${e.id}`)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+              <span className="flex h-[58px] w-[58px] shrink-0 flex-col items-center justify-center rounded-md bg-brun text-white"><span className="text-[20px] font-bold leading-none">{String(d.getDate()).padStart(2, '0')}</span><span className="mt-0.5 text-[9px] font-bold">{monthAbbr(d)}</span></span>
+              <span className="min-w-0 flex-1"><span className="t-h3 block text-[14px] leading-tight">{e.title}</span><span className="t-small block text-[11px] text-muted">{e.city} · {e.hour}</span></span>
             </button>
-            <button onClick={() => toggleEvent(e.id)} aria-pressed={on} className={cx('flex min-h-9 items-center gap-1 rounded-md px-3 text-[12px] font-bold', on ? 'border border-brun' : 'bg-orange text-white')}>{on && <Check size={12} />}{on ? 'Inscrit' : 'Inscription'}</button>
+            {e.own
+              ? <span className="shrink-0 rounded-md bg-white px-3 py-2 text-[11px] font-bold">Organisé</span>
+              : <button onClick={() => toggleEvent(e.id)} aria-pressed={on} className={cx('flex min-h-9 w-[80px] shrink-0 items-center justify-center gap-1 rounded-md text-[12px] font-bold', on ? 'border border-orange/60 bg-vert' : 'bg-orange text-white')}>{on ? 'Inscrit' : 'Inscription'}</button>}
           </li>
         );
       })}</ul>
@@ -190,6 +194,7 @@ function Destinations() {
 }
 
 export default function Explore() {
+  const nav = useNavigate();
   const [sp, setSp] = useSearchParams();
   const [filters, setFiltersOpen] = useState(false);
   const q = sp.get('q') ?? '';
@@ -203,6 +208,9 @@ export default function Explore() {
   };
   const apply = (x: Filters) => update({ type: x.type === 'Tous' ? null : x.type, note: x.note ? String(x.note) : null, free: x.free ? '1' : null, acc: x.acc ? '1' : null, min: x.min, max: x.max });
   const searching = q.trim().length > 0;
+  const ef: EventFilter = { n: Math.min(5, Math.max(0, Number(sp.get('n') ?? 0) || 0)), mine: sp.get('mine') === '1' };
+  const eventsActive = ef.n > 0 || ef.mine;
+  const evQs = new URLSearchParams([...(ef.n ? [['n', String(ef.n)]] : []), ...(ef.mine ? [['mine', '1']] : [])]).toString();
 
   return (
     <>
@@ -214,13 +222,14 @@ export default function Explore() {
           {searching && <button aria-label="Effacer la recherche" onClick={() => update({ q: null })}><X size={16} /></button>}
         </label>
         {searching && tab === 'Lieux' && <button aria-label="Filtres" onClick={() => setFiltersOpen(true)} className="relative flex h-11 w-11 items-center justify-center rounded-lg bg-orange text-white"><SlidersHorizontal size={18} />{active && <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-fond bg-brun" />}</button>}
+        {tab === 'Événements' && <button aria-label="Filtres événements" data-testid="event-filters" onClick={() => nav(`/events/filters?${evQs}`)} className="relative flex h-11 w-11 items-center justify-center rounded-lg bg-orange text-white"><SlidersHorizontal size={18} />{eventsActive && <span className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full border-2 border-orange bg-white" />}</button>}
       </div>
       <Tabs items={TABS} value={tab} onChange={(t) => update({ tab: t })} />
       <div className="pt-4">
         {tab === 'Lieux' && (searching ? <PlacesResults q={q} f={f} /> : <Destinations />)}
         {tab === 'Activités' && <ActivitiesTab q={q} />}
         {tab === 'Utilisateurs' && <UsersTab q={q} />}
-        {tab === 'Événements' && <EventsTab q={q} />}
+        {tab === 'Événements' && <EventsTab q={q} filter={ef} />}
       </div>
       {filters && <FilterSheet key={JSON.stringify(f)} open onClose={() => setFiltersOpen(false)} q={q} value={f} onApply={apply} />}
     </>
